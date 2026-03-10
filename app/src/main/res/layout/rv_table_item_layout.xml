@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:gravity="center"
-        android:text="Zeit" />
+        android:text="@string/time" />
 
     <!-- Spalte 2: Typ – weight="1" -->
     <TextView
@@ -21,7 +21,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="2"
         android:gravity="center"
-        android:text="Typ" />
+        android:text="@string/typ" />
 
     <!-- Spalte 3: Beschreibung – weight="2" (doppelt so breit) -->
     <TextView
@@ -30,7 +30,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="3"
         android:gravity="center"
-        android:text="Beschreibung" />
+        android:text="@string/desc" />
 
     <!-- Spalte 4: Menge – weight="1" -->
     <TextView
@@ -39,6 +39,6 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:gravity="center"
-        android:text="Menge" />
+        android:text="@string/value" />
 
 </LinearLayout>

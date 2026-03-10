@@ -24,35 +24,48 @@
             app:logo="@android:drawable/ic_menu_sort_by_size" />
 
         <!-- Navigationszeile: Zurück / Datum / Vor -->
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
 
             <Button
                 android:id="@+id/bt_prevDay"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="back" />
+                android:text="@string/back"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/tv_date"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="320dp" />
 
             <TextView
                 android:id="@+id/tv_date"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:contentDescription="@string/date"
                 android:gravity="center"
-                android:contentDescription="Date"
-                android:text="Datum" />
+                android:text="@string/date"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/bt_nextDay"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@+id/bt_prevDay"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <Button
                 android:id="@+id/bt_nextDay"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="next" />
+                android:text="@string/next"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@+id/tv_date"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="320dp" />
 
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <!-- Tabellen-Header – gleiche Gewichte wie rv_table_item_layout.xml -->
         <LinearLayout
@@ -68,7 +81,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="Zeit"
+                android:text="@string/time"
                 android:textStyle="bold"
                 android:textColor="@android:color/white" />
 
@@ -78,7 +91,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="2"
                 android:gravity="center"
-                android:text="Typ"
+                android:text="@string/typ"
                 android:textStyle="bold"
                 android:textColor="@android:color/white" />
 
@@ -88,7 +101,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="3"
                 android:gravity="center"
-                android:text="Beschreibung"
+                android:text="@string/desc"
                 android:textStyle="bold"
                 android:textColor="@android:color/white" />
 
@@ -98,7 +111,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="Menge"
+                android:text="@string/value"
                 android:textStyle="bold"
                 android:textColor="@android:color/white" />
 

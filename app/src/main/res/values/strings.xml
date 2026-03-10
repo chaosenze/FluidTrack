@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">FluidTrack</string>
+    <string name="date">Datum</string>
+    <string name="time">Zeit</string>
+    <string name="typ">Typ</string>
+    <string name="desc">Beschreibung</string>
+    <string name="value">Menge</string>
+    //ersetzen durch bilder
+    <string name="back">zurück</string>
+    <string name="next">vor</string>
 </resources>
