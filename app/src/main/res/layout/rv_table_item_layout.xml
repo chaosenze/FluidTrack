@@ -2,44 +2,43 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="horizontal"
+    android:padding="4dp">
 
-    <TableLayout
-        android:layout_width="match_parent"
+    <!-- Spalte 1: Zeit – weight="1" -->
+    <TextView
+        android:id="@+id/rv_time"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:stretchColumns="2">
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Zeit" />
 
-        <TableRow
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+    <!-- Spalte 2: Typ – weight="1" -->
+    <TextView
+        android:id="@+id/rv_typ"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="2"
+        android:gravity="center"
+        android:text="Typ" />
 
-            <TextView
-                android:id="@+id/rv_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Zeit" />
+    <!-- Spalte 3: Beschreibung – weight="2" (doppelt so breit) -->
+    <TextView
+        android:id="@+id/rv_desc"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="3"
+        android:gravity="center"
+        android:text="Beschreibung" />
 
-            <TextView
-                android:id="@+id/rv_typ"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Typ" />
+    <!-- Spalte 4: Menge – weight="1" -->
+    <TextView
+        android:id="@+id/rv_amount"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Menge" />
 
-            <TextView
-                android:id="@+id/rv_desc"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Beschreibung" />
-
-            <TextView
-                android:id="@+id/rv_amount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Menge" />
-        </TableRow>
-    </TableLayout>
 </LinearLayout>
