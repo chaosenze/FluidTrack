@@ -8,4 +8,5 @@
     //ersetzen durch bilder
     <string name="back">zurück</string>
     <string name="next">vor</string>
+    <string name="addDialog_title">hinzufügen</string>
 </resources>
