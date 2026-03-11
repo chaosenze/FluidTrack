@@ -9,4 +9,12 @@
     <string name="back">zurück</string>
     <string name="next">vor</string>
     <string name="addDialog_title">hinzufügen</string>
+    <string name="addDialog_amountError">Bitte eine Menge eingeben</string>
+    <string name="addDialog_addEntry">Eintrag hinzufügen</string>
+    <string name="close">Schließen</string>
+    <string name="intake">Einnahme</string>
+    <string name="excretion">Ausscheidung</string>
+    <string name="example_value">250</string>
+
+
 </resources>

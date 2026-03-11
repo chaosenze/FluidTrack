@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -16,7 +17,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Eintrag hinzufügen"
+            android:text="@string/addDialog_addEntry"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -25,7 +26,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Schließen"
+            android:contentDescription="@string/close"
             android:src="@android:drawable/ic_menu_close_clear_cancel" />
 
     </LinearLayout>
@@ -35,7 +36,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:hint="Zeit">
+        android:hint="@string/time">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/et_time"
@@ -50,14 +51,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:hint="Menge (ml)">
+        android:hint="@string/value">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/et_amount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="number"
-            android:hint="z.B. 250" />
+            android:hint="@string/example_value" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -66,7 +67,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:hint="Beschreibung (optional)">
+        android:hint="@string/desc">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/et_desc"
@@ -82,27 +83,37 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:layout_marginTop="16dp"
-        android:weightSum="2">
+        style="?android:attr/buttonBarStyle">
 
         <Button
+            style="?android:attr/buttonBarButtonStyle"
             android:id="@+id/btn_save_intake"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="4dp"
-            android:text="+ Einnahme"
+            android:text="@string/intake"
             android:backgroundTint="#4CAF50"
-            android:textColor="@android:color/white" />
+            android:textColor="@android:color/white"
+            android:maxLines="1"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="8sp"
+            app:autoSizeMaxTextSize="14sp"/>
 
         <Button
+            style="?android:attr/buttonBarButtonStyle"
             android:id="@+id/btn_save_excretion"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="4dp"
-            android:text="+ Ausscheidung"
+            android:layout_marginStart="2dp"
+            android:text="@string/excretion"
             android:backgroundTint="#F44336"
-            android:textColor="@android:color/white" />
+            android:textColor="@android:color/white"
+            android:maxLines="1"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="8sp"
+            app:autoSizeMaxTextSize="14sp" />
     </LinearLayout>
 
 </LinearLayout>

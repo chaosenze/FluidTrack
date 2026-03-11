@@ -112,7 +112,7 @@ class MainActivity: AppCompatActivity() {
             val minute = calendar.get(Calendar.MINUTE)
 
             TimePickerDialog(this, { _, selectedHour, selectedMinute ->
-                etTime.setText(String.format("%02d:%02d", selectedHour, selectedMinute))
+                etTime.setText(String.format(Locale.getDefault(), "%02d:%02d", selectedHour, selectedMinute))
             }, hour, minute, true).show() // true = 24h-Format
         }
 
@@ -128,7 +128,7 @@ class MainActivity: AppCompatActivity() {
             val amountText = etAmount.text.toString()
 
             if (amountText.isEmpty()) {
-                etAmount.error = "Bitte eine Menge eingeben"
+                etAmount.error = "@string/addDialog_amountError"
                 return
             }
 
@@ -138,8 +138,8 @@ class MainActivity: AppCompatActivity() {
 
             dialog.dismiss()
         }
-        btnIntake.setOnClickListener { saveEntry("Einnahme") }
-        btnExcretion.setOnClickListener { saveEntry("Ausscheidung") }
+        btnIntake.setOnClickListener { saveEntry("intake") }
+        btnExcretion.setOnClickListener { saveEntry("extraction") }
 
         dialog.show()
     }
