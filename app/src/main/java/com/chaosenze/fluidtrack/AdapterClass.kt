@@ -23,7 +23,7 @@ class AdapterClass(private val dataList: ArrayList<DataClass>): RecyclerView.Ada
         holder.rvTime.text = currentItem.dataTime
         holder.rvTyp.text = currentItem.dataTyp
         holder.rvDesc.text = currentItem.dataDesc
-        holder.rvAmount.text = currentItem.dataValue.toString()
+        holder.rvAmount.text = currentItem.dataValue
     }
 
     override fun getItemCount(): Int {

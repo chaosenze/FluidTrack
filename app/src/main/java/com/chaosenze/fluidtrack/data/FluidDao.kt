@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FluidDao {
+
     @Query("SELECT * FROM fluid_entries WHERE date = :date ORDER BY time ASC")
     fun getEntriesForDate(date: String): Flow<List<FluidEntry>>
 
