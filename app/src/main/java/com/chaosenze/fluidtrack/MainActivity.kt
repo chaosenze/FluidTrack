@@ -33,8 +33,8 @@ class MainActivity: AppCompatActivity() {
         // TextView initialisieren
         tvDate = findViewById(R.id.tv_date)
         // Aktuelles Datum setzen
-        val sdf = SimpleDateFormat("E, dd.MM.yyyy", Locale.getDefault())
-        tvDate.text = sdf.format(Date())
+        val selectedDate = SimpleDateFormat("E, dd.MM.yyyy", Locale.getDefault())
+        tvDate.text = selectedDate.format(Date())
 
         // FloatingActionButton add
         val fab = findViewById<FloatingActionButton>(R.id.fab_add)
