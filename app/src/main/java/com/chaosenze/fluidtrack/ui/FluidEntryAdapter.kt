@@ -39,7 +39,7 @@ class FluidEntryAdapter(
                 //)
             }
 
-            //binding.btnDelete.setOnClickListener { onDelete(entry.id) }
+            binding.btnDelete.setOnClickListener { onDelete(entry.id) }
         }
     }
 

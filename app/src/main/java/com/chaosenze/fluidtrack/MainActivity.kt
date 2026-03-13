@@ -105,8 +105,6 @@ class MainActivity: AppCompatActivity() {
         val btnExcretion = dialog.findViewById<Button>(R.id.btn_save_excretion)
 
         // aktuelle Zeit vorausfüllen
-        //val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
-        //etTime.setText(sdf.format(Date()))
         etTime.setText(LocalTime.now().format(timeFmt))
         // Zeit-Feld antippen öffnet Uhr
         etTime.isFocusable = false
@@ -171,18 +169,19 @@ class MainActivity: AppCompatActivity() {
                     else android.view.View.GONE
             }
         }
-//        lifecycleScope.launch {
-//            vm.summary.collect { (intake, output, balance) ->
-//                binding.tvIntake.text = "$intake ml"
-//                binding.tvOutput.text = "$output ml"
-//                binding.tvBalance.text = "${if (balance >= 0) "+" else ""}$balance ml"
-//                val balanceColor = if (balance >= 0)
-//                    getColor(R.color.intake_color)
-//                else
-//                    getColor(R.color.output_color)
-//                binding.tvBalance.setTextColor(balanceColor)
-//            }
-//        }
+        lifecycleScope.launch {
+            vm.summary.collect { (intake, output, balance, excretionCount) ->
+                bindingMain.tvIntake.text = "$intake ml"
+                bindingMain.tvOutput.text = "$output ml"
+                bindingMain.tvBalance.text = "${if (balance >= 0) "+" else ""}$balance ml"
+                val balanceColor = if (balance >= 0)
+                    getColor(R.color.intake_color)
+                else
+                    getColor(R.color.output_color)
+                bindingMain.tvBalance.setTextColor(balanceColor)
+                bindingMain.tvExcretionCount.text = "$excretionCount"
+            }
+        }
     }
     private fun setupClickListeners() {
         bindingMain.btPrevDay.setOnClickListener { vm.changeDay(-1) }

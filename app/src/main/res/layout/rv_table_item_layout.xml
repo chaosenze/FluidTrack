@@ -41,4 +41,14 @@
         android:gravity="center"
         android:text="@string/value" />
 
+    <ImageButton
+        android:id="@+id/btnDelete"
+        android:layout_width="12dp"
+        android:layout_height="match_parent"
+        android:src="@android:drawable/ic_menu_close_clear_cancel"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:tint="@color/text_muted"
+        android:contentDescription="Eintrag löschen"
+        android:layout_marginStart="4dp"/>
+
 </LinearLayout>

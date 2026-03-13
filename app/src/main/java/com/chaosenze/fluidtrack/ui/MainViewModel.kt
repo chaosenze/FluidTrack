@@ -30,12 +30,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         .flatMapLatest { date -> dao.getEntriesForDate(date) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // Berechnete Zusammenfassung: Einnahme, Ausscheidung, Bilanz
+    data class FluidSummary(
+        val intake: Int,
+        val output: Int,
+        val balance: Int,
+        val excretionCount: Int
+    )
+
     val summary = entries.map { list ->
         val intake = list.filter { it.type == EntryType.INTAKE }.sumOf { it.amountMl }
         val output = list.filter { it.type == EntryType.EXCRETION }.sumOf { it.amountMl }
-        Triple(intake, output, intake - output)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Triple(0, 0, 0))
+        val excretionCount = list.count { it.type == EntryType.EXCRETION }
+        FluidSummary(intake, output, intake - output, excretionCount)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FluidSummary(0, 0, 0, 0))
 
     fun changeDay(delta: Int) {
         val current = LocalDate.parse(selectedDate.value, fmt)
