@@ -15,7 +15,20 @@ import android.widget.ImageButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputEditText
 import android.app.TimePickerDialog
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import java.util.Calendar
+import com.chaosenze.fluidtrack.ui.MainViewModel
+import com.chaosenze.fluidtrack.R
+import com.chaosenze.fluidtrack.data.EntryType
+import com.chaosenze.fluidtrack.ui.FluidEntryAdapter
+import com.chaosenze.fluidtrack.databinding.ActivityMainBinding
+import com.chaosenze.fluidtrack.databinding.RvTableItemLayoutBinding
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 class MainActivity: AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
@@ -26,15 +39,27 @@ class MainActivity: AppCompatActivity() {
     lateinit var amountList:Array<Int>
     private lateinit var tvDate: TextView
 
+    private lateinit var bindingMain: ActivityMainBinding
+    private lateinit var bindingRv: RvTableItemLayoutBinding
+
+    private val vm: MainViewModel by viewModels()
+    private lateinit var adapter: FluidEntryAdapter
+
+    private val dateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    private val dateDisplayFmt = DateTimeFormatter.ofPattern("EE, dd.MM.yyyy")
+    private val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // TextView initialisieren
-        tvDate = findViewById(R.id.tv_date)
-        // Aktuelles Datum setzen
-        val selectedDate = SimpleDateFormat("E, dd.MM.yyyy", Locale.getDefault())
-        tvDate.text = selectedDate.format(Date())
+        bindingMain = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(bindingMain.root)
+
+        // Aktuelle Zeit als Standardwert
+        //bindingRv.rvTime.setText(LocalTime.now().format(timeFmt))
+
+//        bindingMain.tvDate.setText(LocalDate.now().format(dateDisplayFmt))
 
         // FloatingActionButton add
         val fab = findViewById<FloatingActionButton>(R.id.fab_add)
@@ -42,50 +67,28 @@ class MainActivity: AppCompatActivity() {
             showAddDialog()
         }
 
-        // test recycler view
-        timeList = arrayOf(
-            "12:00",
-            "14:00",
-            "16:00",
-            "18:00"
-        )
+        // RecyclerView einrichten
+        adapter = FluidEntryAdapter { id -> vm.deleteEntry(id) }
+        bindingMain.rvTableView.layoutManager = LinearLayoutManager(this)
+        bindingMain.rvTableView.adapter = adapter
+//        recyclerView = findViewById(R.id.rv_tableView)
+//        recyclerView.layoutManager = LinearLayoutManager(this)
+//        recyclerView.setHasFixedSize(true)
+//
+//        dataList = arrayListOf<DataClass>()
+//        getData()
+//    }
 
-        typList = arrayOf(
-            "Einnahme",
-            "Einnahme",
-            "Einnahme",
-            "Ausscheidung"
-        )
+//    private fun getData(){
+//        for (i in typList.indices){
+//            val dataClass = DataClass(timeList[i], typList[i], descList[i], "${amountList[i]} ml")
+//            dataList.add(dataClass)
+//        }
+//        recyclerView.adapter = AdapterClass(dataList)
 
-        val test = typList.indices.toString()
-        descList = arrayOf(
-            test,
-            "Wasser",
-            "Bier",
-            ""
-        )
+        setupObservers()
+        setupClickListeners()
 
-        amountList = arrayOf(
-            100,
-            200,
-            300,
-            700
-        )
-
-        recyclerView = findViewById(R.id.rv_tableView)
-        recyclerView.layoutManager = LinearLayoutManager(this)
-        recyclerView.setHasFixedSize(true)
-
-        dataList = arrayListOf<DataClass>()
-        getData()
-    }
-
-    private fun getData(){
-        for (i in typList.indices){
-            val dataClass = DataClass(timeList[i], typList[i], descList[i], "${amountList[i]} ml")
-            dataList.add(dataClass)
-        }
-        recyclerView.adapter = AdapterClass(dataList)
     }
 
     // neue Funktion:
@@ -102,8 +105,9 @@ class MainActivity: AppCompatActivity() {
         val btnExcretion = dialog.findViewById<Button>(R.id.btn_save_excretion)
 
         // aktuelle Zeit vorausfüllen
-        val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
-        etTime.setText(sdf.format(Date()))
+        //val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
+        //etTime.setText(sdf.format(Date()))
+        etTime.setText(LocalTime.now().format(timeFmt))
         // Zeit-Feld antippen öffnet Uhr
         etTime.isFocusable = false
         etTime.setOnClickListener {
@@ -122,25 +126,70 @@ class MainActivity: AppCompatActivity() {
         }
 
         // Speichern
-        fun saveEntry(typ: String) {
-            val time = etTime.text.toString()
-            val desc = etDesc.text.toString()
-            val amountText = etAmount.text.toString()
-
-            if (amountText.isEmpty()) {
-                etAmount.error = "@string/addDialog_amountError"
+        fun addEntry(type: EntryType) {
+            val amount = etAmount.text.toString().toIntOrNull()
+            if (amount == null || amount <= 0) {
+                Toast.makeText(this, "Bitte eine gültige Menge in ml eingeben", Toast.LENGTH_SHORT).show()
                 return
             }
+            val time = etTime.text.toString().ifBlank {
+                LocalTime.now().format(timeFmt)
+            }
+            val desc = etDesc.text.toString().ifBlank { ""
+                //if (type == EntryType.INTAKE) "Einnahme" else "Ausscheidung"
+            }
+            vm.addEntry(type, amount, desc, time)
+            etAmount.text?.clear()
+            etDesc.text?.clear()
+            etTime.setText(LocalTime.now().format(timeFmt))
 
-            val amount = amountText.toInt()
-            // hier deinen Eintrag speichern
-            // z.B: addEntry(time, typ, amount, desc)
+            val msg = if (type == EntryType.INTAKE) "Einnahme eingetragen" else "Ausscheidung eingetragen"
+            Toast.makeText(this, "✓ $msg", Toast.LENGTH_SHORT).show()
 
             dialog.dismiss()
         }
-        btnIntake.setOnClickListener { saveEntry("intake") }
-        btnExcretion.setOnClickListener { saveEntry("extraction") }
+        btnIntake.setOnClickListener { addEntry(EntryType.INTAKE) }
+        btnExcretion.setOnClickListener { addEntry(EntryType.EXCRETION) }
 
         dialog.show()
+
     }
+
+    private fun setupObservers() {
+        lifecycleScope.launch {
+            vm.selectedDate.collect { dateStr ->
+                val date = LocalDate.parse(dateStr, dateFmt)
+                bindingMain.tvDate.text = date.format(dateDisplayFmt)
+            }
+        }
+        lifecycleScope.launch {
+            vm.entries.collect { entries ->
+                adapter.submitList(entries)
+                bindingMain.tvEmptyState.visibility =
+                    if (entries.isEmpty()) android.view.View.VISIBLE
+
+                    else android.view.View.GONE
+            }
+        }
+//        lifecycleScope.launch {
+//            vm.summary.collect { (intake, output, balance) ->
+//                binding.tvIntake.text = "$intake ml"
+//                binding.tvOutput.text = "$output ml"
+//                binding.tvBalance.text = "${if (balance >= 0) "+" else ""}$balance ml"
+//                val balanceColor = if (balance >= 0)
+//                    getColor(R.color.intake_color)
+//                else
+//                    getColor(R.color.output_color)
+//                binding.tvBalance.setTextColor(balanceColor)
+//            }
+//        }
+    }
+    private fun setupClickListeners() {
+        bindingMain.btPrevDay.setOnClickListener { vm.changeDay(-1) }
+        bindingMain.btNextDay.setOnClickListener { vm.changeDay(1) }
+        //binding.tvDate.setOnClickListener { showDatePicker() }
+        //binding.btnIntake.setOnClickListener { addEntry(EntryType.INTAKE) }
+        //binding.btnOutput.setOnClickListener { addEntry(EntryType.EXCRETION) }
+    }
+
 }

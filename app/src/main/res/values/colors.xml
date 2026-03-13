@@ -1,5 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="background">#0d1117</color>
+    <color name="surface">#161b22</color>
+    <color name="intake_color">#00c9a7</color>
+    <color name="output_color">#ff6b6b</color>
+    <color name="accent_color">#58a6ff</color>
+    <color name="text_primary">#e6edf3</color>
+    <color name="text_secondary">#8b949e</color>
+    <color name="text_muted">#484f58</color>
+
+    <!-- MaterialComponents Pflichtfarben -->
+    <color name="colorPrimary">#00c9a7</color>
+    <color name="colorPrimaryVariant">#009977</color>
+    <color name="colorOnPrimary">#FFFFFF</color>
+    <color name="colorSecondary">#58a6ff</color>
+    <color name="colorOnSecondary">#FFFFFF</color>
+    <color name="colorSurface">#161b22</color>
+    <color name="colorOnSurface">#e6edf3</color>
+    <color name="colorError">#ff6b6b</color>
+    <color name="colorOnError">#FFFFFF</color>
+    <color name="colorBackground">#0d1117</color>
+    <color name="colorOnBackground">#e6edf3</color>
+
+    <!-- Standartfarben, bereits vordefiniert -->
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>

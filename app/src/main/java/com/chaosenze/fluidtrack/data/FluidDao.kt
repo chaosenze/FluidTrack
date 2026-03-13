@@ -13,11 +13,11 @@ interface FluidDao {
     fun getAllDates(): Flow<List<String>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(entry: FluidEntry)
+    suspend fun insert(entry: FluidEntry): Long
 
     @Delete
-    suspend fun delete(entry: FluidEntry)
+    suspend fun delete(entry: FluidEntry): Int
 
     @Query("DELETE FROM fluid_entries WHERE id = :id")
-    suspend fun deleteById(id: Long)
+    suspend fun deleteById(id: Long): Int
 }

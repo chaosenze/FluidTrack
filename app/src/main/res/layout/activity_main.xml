@@ -100,6 +100,17 @@
                 android:textStyle="bold" />
 
         </LinearLayout>
+        <!-- LEER-ZUSTAND -->
+        <TextView
+            android:id="@+id/tvEmptyState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/emptyTable"
+            android:textColor="@color/text_muted"
+            android:gravity="center"
+            android:padding="32dp"
+            android:visibility="gone"/>
+
 
         <!-- RecyclerView -->
         <androidx.recyclerview.widget.RecyclerView

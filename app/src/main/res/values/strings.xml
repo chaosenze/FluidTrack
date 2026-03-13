@@ -15,6 +15,5 @@
     <string name="intake">Einnahme</string>
     <string name="excretion">Ausscheidung</string>
     <string name="example_value">250</string>
-
-
+    <string name="emptyTable">Noch keine Einträge für diesen Tag.</string>
 </resources>
