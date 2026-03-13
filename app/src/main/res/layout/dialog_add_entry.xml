@@ -1,41 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="20dp">
 
-    <!-- Kopfzeile mit Titel und Schließen-Button -->
+    <!-- ─── Kopfzeile ─── -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:layout_marginBottom="12dp">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/addDialog_addEntry"
-            android:textSize="18sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <ImageButton
             android:id="@+id/btn_close"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/close"
             android:src="@android:drawable/ic_menu_close_clear_cancel" />
 
     </LinearLayout>
 
-    <!-- Zeit -->
+    <!-- ─── Zeit ─── -->
     <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="4dp"
         android:hint="@string/time">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -46,11 +48,12 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Menge -->
+    <!-- ─── Menge ─── -->
     <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:hint="@string/value">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -62,11 +65,12 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Beschreibung -->
+    <!-- ─── Beschreibung ─── -->
     <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:hint="@string/desc">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -77,43 +81,43 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Speichern Button -->
+    <!-- ─── Aktions-Buttons ─── -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginTop="16dp"
-        style="?android:attr/buttonBarStyle">
+        android:layout_marginTop="20dp">
 
-        <Button
-            style="?android:attr/buttonBarButtonStyle"
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_save_intake"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="4dp"
+            android:layout_marginEnd="6dp"
             android:text="@string/intake"
             android:backgroundTint="#4CAF50"
             android:textColor="@android:color/white"
             android:maxLines="1"
             app:autoSizeTextType="uniform"
             app:autoSizeMinTextSize="8sp"
-            app:autoSizeMaxTextSize="14sp"/>
+            app:autoSizeMaxTextSize="14sp"
+            app:cornerRadius="8dp" />
 
-        <Button
-            style="?android:attr/buttonBarButtonStyle"
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_save_excretion"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="2dp"
+            android:layout_marginStart="6dp"
             android:text="@string/excretion"
             android:backgroundTint="#F44336"
             android:textColor="@android:color/white"
             android:maxLines="1"
             app:autoSizeTextType="uniform"
             app:autoSizeMinTextSize="8sp"
-            app:autoSizeMaxTextSize="14sp" />
+            app:autoSizeMaxTextSize="14sp"
+            app:cornerRadius="8dp" />
+
     </LinearLayout>
 
 </LinearLayout>

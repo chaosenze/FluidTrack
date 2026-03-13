@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!--
+        Beide Einträge erscheinen im Overflow-Menü (⋮) der Toolbar.
+        Im Activity/Fragment mit:
+            toolbar.setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    R.id.action_export   -> { /* Export-Logik */ true }
+                    R.id.action_settings -> { /* Settings öffnen */ true }
+                    else -> false
+                }
+            }
+    -->
+
+    <item
+        android:id="@+id/action_export"
+        android:title="Exportieren"
+        android:icon="@android:drawable/ic_menu_share"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_settings"
+        android:title="Einstellungen"
+        android:icon="@android:drawable/ic_menu_preferences"
+        app:showAsAction="never" />
+
+</menu>

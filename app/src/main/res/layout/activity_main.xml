@@ -1,143 +1,206 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    
+    android:background="?attr/colorSurface"
     tools:context=".MainActivity">
 
-    <LinearLayout
+    <!-- ═══════════════════════════════════════════
+         APP BAR mit Overflow-Menü (Export / Einstellungen)
+         ═══════════════════════════════════════════ -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:fitsSystemWindows="true"
+        app:liftOnScroll="true"
+        app:liftOnScrollTargetViewId="@id/rv_tableView">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/materialToolbar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
-            android:minHeight="?attr/actionBarSize"
+            android:layout_height="?attr/actionBarSize"
             app:title="@string/app_name"
-            app:titleTextColor="@android:color/white" />
+            app:titleTextColor="@android:color/white"
+            app:menu="@menu/main_menu" />
 
+    </com.google.android.material.appbar.AppBarLayout>
 
-        <!-- ZUSAMMENFASSUNG: 3 Karten -->
+    <!-- ═══════════════════════════════════════════
+         SCROLLBARER HAUPTINHALT
+         ═══════════════════════════════════════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <!-- ─── ZUSAMMENFASSUNG: 4 Karten ─── -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp">
 
-            <LinearLayout
+            <!-- Einnahme -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_height="80dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:background="@color/surface"
-                android:layout_marginEnd="6dp">
-                <TextView
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="12dp">
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="EINNAHME"
-                    android:textSize="10sp"
-                    android:textColor="@color/text_muted"
-                    android:letterSpacing="0.1"/>
-                <TextView
-                    android:id="@+id/tvIntake"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="20sp"
-                    android:textColor="@color/intake_color"
-                    android:fontFamily="monospace"/>
-            </LinearLayout>
+                    android:layout_height="74dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="EINNAHME"
+                        android:textSize="9sp"
+                        android:letterSpacing="0.06"
+                        android:textColor="@color/text_muted" />
+                    <TextView
+                        android:id="@+id/tvIntake"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/intake_color"
+                        android:fontFamily="monospace"
+                        tools:text="1200" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-            <LinearLayout
+            <!-- Ausscheidung -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_height="80dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:background="@color/surface"
-                android:layout_marginHorizontal="3dp">
-                <TextView
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="4dp"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="12dp">
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="AUSSCHEID."
-                    android:textSize="10sp"
-                    android:textColor="@color/text_muted"
-                    android:letterSpacing="0.1"/>
-                <TextView
-                    android:id="@+id/tvOutput"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="20sp"
-                    android:textColor="@color/output_color"
-                    android:fontFamily="monospace"/>
-            </LinearLayout>
+                    android:layout_height="74dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="AUSSCHEID."
+                        android:textSize="9sp"
+                        android:letterSpacing="0.06"
+                        android:textColor="@color/text_muted" />
+                    <TextView
+                        android:id="@+id/tvOutput"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/output_color"
+                        android:fontFamily="monospace"
+                        tools:text="950" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-            <LinearLayout
+            <!-- Bilanz -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_height="80dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:background="@color/surface"
-                android:layout_marginStart="6dp">
-                <TextView
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="4dp"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="12dp">
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="BILANZ"
-                    android:textSize="10sp"
-                    android:textColor="@color/text_muted"
-                    android:letterSpacing="0.1"/>
-                <TextView
-                    android:id="@+id/tvBalance"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="20sp"
-                    android:textColor="@color/accent_color"
-                    android:fontFamily="monospace"/>
-            </LinearLayout>
+                    android:layout_height="74dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="BILANZ"
+                        android:textSize="9sp"
+                        android:letterSpacing="0.06"
+                        android:textColor="@color/text_muted" />
+                    <TextView
+                        android:id="@+id/tvBalance"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/accent_color"
+                        android:fontFamily="monospace"
+                        tools:text="+250" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-            <LinearLayout
+            <!-- Anzahl -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="80dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:background="@color/surface"
-                android:layout_marginStart="6dp">
-                <TextView
+                android:layout_weight="0.6"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="12dp">
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Anzahl"
-                    android:textSize="10sp"
-                    android:textColor="@color/text_muted"
-                    android:letterSpacing="0.1"/>
-                <TextView
-                    android:id="@+id/tv_excretionCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="20sp"
-                    android:textColor="@color/accent_color"
-                    android:fontFamily="monospace"/>
-            </LinearLayout>
+                    android:layout_height="74dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="4dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ANZ."
+                        android:textSize="8sp"
+                        android:letterSpacing="0.06"
+                        android:textColor="@color/text_muted" />
+                    <TextView
+                        android:id="@+id/tv_excretionCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/accent_color"
+                        android:fontFamily="monospace"
+                        tools:text="3" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
 
-
+        <!-- ─── DATUMSNAVIGATION ─── -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="6dp">
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/bt_prevDay"
+                style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/back" />
+                android:layout_height="36dp"
+                android:text="@string/back"
+                android:textSize="13sp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
 
             <TextView
                 android:id="@+id/tv_date"
@@ -147,23 +210,30 @@
                 android:contentDescription="@string/date"
                 android:gravity="center"
                 android:text="@string/date"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/bt_nextDay"
+                style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/next" />
+                android:layout_height="36dp"
+                android:text="@string/next"
+                android:textSize="13sp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
 
         </LinearLayout>
 
+        <!-- ─── TABELLEN-KOPFZEILE ─── -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
+            android:background="@color/table_header_bg"
             android:orientation="horizontal"
-            android:padding="4dp">
+            android:paddingVertical="9dp"
+            android:paddingHorizontal="4dp"
+            android:elevation="2dp">
 
             <TextView
                 android:id="@+id/tv_time"
@@ -172,7 +242,9 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/time"
-                android:textColor="@android:color/white"
+                android:textColor="@color/table_header_text"
+                android:textSize="11sp"
+                android:letterSpacing="0.05"
                 android:textStyle="bold" />
 
             <TextView
@@ -182,7 +254,9 @@
                 android:layout_weight="2"
                 android:gravity="center"
                 android:text="@string/typ"
-                android:textColor="@android:color/white"
+                android:textColor="@color/table_header_text"
+                android:textSize="11sp"
+                android:letterSpacing="0.05"
                 android:textStyle="bold" />
 
             <TextView
@@ -192,7 +266,9 @@
                 android:layout_weight="3"
                 android:gravity="center"
                 android:text="@string/desc"
-                android:textColor="@android:color/white"
+                android:textColor="@color/table_header_text"
+                android:textSize="11sp"
+                android:letterSpacing="0.05"
                 android:textStyle="bold" />
 
             <TextView
@@ -202,11 +278,19 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="@string/value"
-                android:textColor="@android:color/white"
+                android:textColor="@color/table_header_text"
+                android:textSize="11sp"
+                android:letterSpacing="0.05"
                 android:textStyle="bold" />
 
+            <!-- Platzhalter für Löschen-Spalte -->
+            <View
+                android:layout_width="20dp"
+                android:layout_height="1dp" />
+
         </LinearLayout>
-        <!-- LEER-ZUSTAND -->
+
+        <!-- ─── LEER-ZUSTAND ─── -->
         <TextView
             android:id="@+id/tvEmptyState"
             android:layout_width="match_parent"
@@ -215,27 +299,31 @@
             android:textColor="@color/text_muted"
             android:gravity="center"
             android:padding="32dp"
-            android:visibility="gone"/>
+            android:visibility="gone" />
 
-
-        <!-- RecyclerView -->
+        <!-- ─── RECYCLER VIEW ─── -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_tableView"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="80dp" />
+
     </LinearLayout>
 
+    <!-- ═══════════════════════════════════════════
+         FAB – Neuen Eintrag hinzufügen
+         ═══════════════════════════════════════════ -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
         android:clickable="true"
         app:srcCompat="@android:drawable/ic_input_add"
-        android:contentDescription="@string/addDialog_title"
-        />
+        android:contentDescription="@string/addDialog_title" />
 
-</FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

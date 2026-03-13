@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ══════════════════════════════════════════════════
+         FLUÏDTRACK · DARK PALETTE
+         Basis: Teal-Blau (Wasser / Medizin) – Night
+         ══════════════════════════════════════════════════ -->
+
+    <!-- Primary – helles Teal auf dunklem Grund -->
+    <color name="md_primary">#84CFED</color>
+    <color name="md_on_primary">#00344C</color>
+    <color name="md_primary_container">#004C6C</color>
+    <color name="md_on_primary_container">#C6E7FF</color>
+
+    <!-- Secondary -->
+    <color name="md_secondary">#B5CAD5</color>
+    <color name="md_on_secondary">#1F333D</color>
+    <color name="md_secondary_container">#364A54</color>
+    <color name="md_on_secondary_container">#D0E6F2</color>
+
+    <!-- Tertiary -->
+    <color name="md_tertiary">#80D4D9</color>
+    <color name="md_on_tertiary">#003739</color>
+    <color name="md_tertiary_container">#004F53</color>
+    <color name="md_on_tertiary_container">#9CF0F5</color>
+
+    <!-- Error -->
+    <color name="md_error">#FFB4AB</color>
+    <color name="md_on_error">#690005</color>
+    <color name="md_error_container">#93000A</color>
+    <color name="md_on_error_container">#FFDAD6</color>
+
+    <!-- Background & Surface -->
+    <color name="md_background">#0F1417</color>
+    <color name="md_on_background">#DEE3E7</color>
+    <color name="md_surface">#0F1417</color>
+    <color name="md_on_surface">#DEE3E7</color>
+    <color name="md_surface_variant">#40484C</color>
+    <color name="md_on_surface_variant">#C0C8CD</color>
+    <color name="md_outline">#8A9297</color>
+    <color name="md_outline_variant">#40484C</color>
+    <color name="md_inverse_surface">#DEE3E7</color>
+    <color name="md_inverse_on_surface">#2C3134</color>
+    <color name="md_inverse_primary">#006590</color>
+    <color name="md_surface_tint">#84CFED</color>
+    <color name="md_scrim">#000000</color>
+
+    <!-- ══════════════════════════════════════════════════
+         SEMANTISCHE FARBEN (App-spezifisch) · DARK
+         ══════════════════════════════════════════════════ -->
+
+    <!-- Einnahme (Intake) – aufgehelltes Grün -->
+    <color name="intake_color">#81C784</color>
+    <color name="intake_container">#1B5E20</color>
+
+    <!-- Ausscheidung (Output) – aufgehelltes Rot -->
+    <color name="output_color">#EF9A9A</color>
+    <color name="output_container">#7F0000</color>
+
+    <!-- Akzent / Bilanz – helles Teal -->
+    <color name="accent_color">#84CFED</color>
+
+    <!-- Gedämpfter Text -->
+    <color name="text_muted">#8A9297</color>
+
+    <!-- Surface (Karten-Hintergrund) – leicht aufgehellt -->
+    <color name="surface">#1A2226</color>
+
+    <!-- Tabellen-Kopfzeile – gedämpft, kein grelles Primary -->
+    <color name="table_header_bg">#1E2D33</color>
+    <color name="table_header_text">#84CFED</color>
+
+    <!-- Trennlinie -->
+    <color name="divider">#2C3134</color>
+
+    <!-- Status-Bar -->
+    <color name="status_bar">#000000</color>
+
+</resources>

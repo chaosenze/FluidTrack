@@ -1,33 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#0d1117</color>
-    <color name="surface">#161b22</color>
-    <color name="intake_color">#00c9a7</color>
-    <color name="output_color">#ff6b6b</color>
-    <color name="accent_color">#58a6ff</color>
-    <color name="text_primary">#e6edf3</color>
-    <color name="text_secondary">#8b949e</color>
-    <color name="text_muted">#484f58</color>
 
-    <!-- MaterialComponents Pflichtfarben -->
-    <color name="colorPrimary">#00c9a7</color>
-    <color name="colorPrimaryVariant">#009977</color>
-    <color name="colorOnPrimary">#FFFFFF</color>
-    <color name="colorSecondary">#58a6ff</color>
-    <color name="colorOnSecondary">#FFFFFF</color>
-    <color name="colorSurface">#161b22</color>
-    <color name="colorOnSurface">#e6edf3</color>
-    <color name="colorError">#ff6b6b</color>
-    <color name="colorOnError">#FFFFFF</color>
-    <color name="colorBackground">#0d1117</color>
-    <color name="colorOnBackground">#e6edf3</color>
+    <!-- ══════════════════════════════════════════════════
+         FLUÏDTRACK · LIGHT PALETTE
+         Basis: Teal-Blau (Wasser / Medizin)
+         ══════════════════════════════════════════════════ -->
 
-    <!-- Standartfarben, bereits vordefiniert -->
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Primary – Teal-Blau -->
+    <color name="md_primary">#006590</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#C6E7FF</color>
+    <color name="md_on_primary_container">#001E2E</color>
+
+    <!-- Secondary – Stahlblau-Grau -->
+    <color name="md_secondary">#4D616C</color>
+    <color name="md_on_secondary">#FFFFFF</color>
+    <color name="md_secondary_container">#D0E6F2</color>
+    <color name="md_on_secondary_container">#081E27</color>
+
+    <!-- Tertiary – Türkis (Akzent) -->
+    <color name="md_tertiary">#00696E</color>
+    <color name="md_on_tertiary">#FFFFFF</color>
+    <color name="md_tertiary_container">#9CF0F5</color>
+    <color name="md_on_tertiary_container">#002022</color>
+
+    <!-- Error -->
+    <color name="md_error">#BA1A1A</color>
+    <color name="md_on_error">#FFFFFF</color>
+    <color name="md_error_container">#FFDAD6</color>
+    <color name="md_on_error_container">#410002</color>
+
+    <!-- Background & Surface -->
+    <color name="md_background">#F5FAFD</color>
+    <color name="md_on_background">#171C1F</color>
+    <color name="md_surface">#F5FAFD</color>
+    <color name="md_on_surface">#171C1F</color>
+    <color name="md_surface_variant">#DCE4E9</color>
+    <color name="md_on_surface_variant">#40484C</color>
+    <color name="md_outline">#70787D</color>
+    <color name="md_outline_variant">#C0C8CD</color>
+    <color name="md_inverse_surface">#2C3134</color>
+    <color name="md_inverse_on_surface">#ECF1F5</color>
+    <color name="md_inverse_primary">#84CFED</color>
+    <color name="md_surface_tint">#006590</color>
+    <color name="md_scrim">#000000</color>
+
+    <!-- ══════════════════════════════════════════════════
+         SEMANTISCHE FARBEN (App-spezifisch)
+         ══════════════════════════════════════════════════ -->
+
+    <!-- Einnahme (Intake) – frisches Grün -->
+    <color name="intake_color">#2E7D32</color>
+    <color name="intake_container">#C8E6C9</color>
+
+    <!-- Ausscheidung (Output) – warmes Rot -->
+    <color name="output_color">#C62828</color>
+    <color name="output_container">#FFCDD2</color>
+
+    <!-- Akzent / Bilanz – Primär-Teal -->
+    <color name="accent_color">#006590</color>
+
+    <!-- Gedämpfter Text -->
+    <color name="text_muted">#70787D</color>
+
+    <!-- Surface (Karten-Hintergrund) -->
+    <color name="surface">#FFFFFF</color>
+
+    <!-- Tabellen-Kopfzeile -->
+    <color name="table_header_bg">#006590</color>
+    <color name="table_header_text">#FFFFFF</color>
+
+    <!-- Trennlinie -->
+    <color name="divider">#E0E0E0</color>
+
+    <!-- Status-Bar -->
+    <color name="status_bar">#004F72</color>
+
 </resources>
