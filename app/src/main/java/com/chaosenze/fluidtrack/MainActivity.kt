@@ -2,12 +2,7 @@ package com.chaosenze.fluidtrack
 
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import kotlin.collections.ArrayList
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import android.app.Dialog
 import android.widget.Button
@@ -20,11 +15,9 @@ import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import java.util.Calendar
 import com.chaosenze.fluidtrack.ui.MainViewModel
-import com.chaosenze.fluidtrack.R
 import com.chaosenze.fluidtrack.data.EntryType
 import com.chaosenze.fluidtrack.ui.FluidEntryAdapter
 import com.chaosenze.fluidtrack.databinding.ActivityMainBinding
-import com.chaosenze.fluidtrack.databinding.RvTableItemLayoutBinding
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -36,16 +29,7 @@ import com.chaosenze.fluidtrack.print.PrintHelper
 import com.google.android.material.datepicker.MaterialDatePicker
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var dataList: ArrayList<DataClass>
-    lateinit var timeList: Array<String>
-    lateinit var typList: Array<String>
-    lateinit var descList: Array<String>
-    lateinit var amountList: Array<Int>
-    private lateinit var tvDate: TextView
-
     private lateinit var bindingMain: ActivityMainBinding
-    private lateinit var bindingRv: RvTableItemLayoutBinding
 
     private val vm: MainViewModel by viewModels()
     private lateinit var adapter: FluidEntryAdapter

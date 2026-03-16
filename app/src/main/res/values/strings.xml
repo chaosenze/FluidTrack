@@ -11,6 +11,7 @@
     <string name="addDialog_title">hinzufügen</string>
     <string name="addDialog_amountError">Bitte eine Menge eingeben</string>
     <string name="addDialog_addEntry">Eintrag hinzufügen</string>
+    <string name="addDialog_delEntry">Eintrag löschen</string>
     <string name="close">Schließen</string>
     <string name="intake">Einnahme</string>
     <string name="excretion">Ausscheidung</string>
