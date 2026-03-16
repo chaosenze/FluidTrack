@@ -2,10 +2,7 @@ package com.chaosenze.fluidtrack
 
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import kotlin.collections.ArrayList
 import java.util.Locale
 import android.app.Dialog
 import android.widget.Button
@@ -21,7 +18,6 @@ import com.chaosenze.fluidtrack.ui.MainViewModel
 import com.chaosenze.fluidtrack.data.EntryType
 import com.chaosenze.fluidtrack.ui.FluidEntryAdapter
 import com.chaosenze.fluidtrack.databinding.ActivityMainBinding
-import com.chaosenze.fluidtrack.databinding.RvTableItemLayoutBinding
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime

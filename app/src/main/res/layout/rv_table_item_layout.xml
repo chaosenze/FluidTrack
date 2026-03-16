@@ -57,7 +57,7 @@
         android:src="@android:drawable/ic_menu_close_clear_cancel"
         android:background="?attr/selectableItemBackgroundBorderless"
         app:tint="@color/text_muted"
-        android:contentDescription="Eintrag löschen"
+        android:contentDescription="@string/addDialog_delEntry"
         android:layout_marginStart="4dp"
         android:layout_gravity="center_vertical" />
 

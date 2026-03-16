@@ -126,8 +126,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="EINNAHME"
-                        android:textSize="9sp"
+                        android:text="@string/intake"
+                        android:textSize="11sp"
                         android:letterSpacing="0.10"
                         android:fontFamily="monospace"
                         android:textColor="@color/text_dim" />
@@ -163,8 +163,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="AUSSCHEID."
-                        android:textSize="9sp"
+                        android:text="@string/excretion"
+                        android:textSize="11sp"
                         android:letterSpacing="0.10"
                         android:fontFamily="monospace"
                         android:textColor="@color/text_dim" />
@@ -200,8 +200,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="BILANZ"
-                        android:textSize="9sp"
+                        android:text="@string/Balance"
+                        android:textSize="11sp"
                         android:letterSpacing="0.10"
                         android:fontFamily="monospace"
                         android:textColor="@color/text_dim" />
@@ -237,8 +237,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="ANZ."
-                        android:textSize="8sp"
+                        android:text="@string/num"
+                        android:textSize="11sp"
                         android:letterSpacing="0.10"
                         android:fontFamily="monospace"
                         android:textColor="@color/text_dim" />
@@ -275,7 +275,7 @@
                 android:gravity="center"
                 android:text="@string/time"
                 android:textColor="@color/text_dim"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:letterSpacing="0.10"
                 android:fontFamily="monospace"
                 android:textStyle="bold" />
@@ -288,7 +288,7 @@
                 android:gravity="center"
                 android:text="@string/typ"
                 android:textColor="@color/text_dim"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:letterSpacing="0.10"
                 android:fontFamily="monospace"
                 android:textStyle="bold" />
@@ -301,7 +301,7 @@
                 android:gravity="center"
                 android:text="@string/desc"
                 android:textColor="@color/text_dim"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:letterSpacing="0.10"
                 android:fontFamily="monospace"
                 android:textStyle="bold" />
@@ -314,7 +314,7 @@
                 android:gravity="center"
                 android:text="@string/value"
                 android:textColor="@color/text_dim"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:letterSpacing="0.10"
                 android:fontFamily="monospace"
                 android:textStyle="bold" />

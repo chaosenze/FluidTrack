@@ -23,4 +23,7 @@
     //  %1$s ein String-Platzhalter
     <string name="balance_ml">%1$s%2$d ml</string>
     <string name="excretion_count">%1$d</string>
+    <string name="num">Anz.</string>
+    <string name="Balance">Bilanz</string>
+
 </resources>
