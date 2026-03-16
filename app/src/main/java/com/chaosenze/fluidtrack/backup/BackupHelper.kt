@@ -1,0 +1,83 @@
+package com.chaosenze.fluidtrack.backup
+
+import android.content.Context
+import android.net.Uri
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+object BackupHelper {
+
+    private const val DB_NAME = "fluid_track.db"
+
+    fun suggestedFileName(): String {
+        val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.getDefault()).format(Date())
+        return "FluidTrack_Backup_$stamp.zip"
+    }
+
+    /**
+     * Sichert alle drei DB-Dateien (.db, .db-shm, .db-wal) als ZIP.
+     * Kein Checkpoint nötig – alle drei Dateien zusammen sind konsistent.
+     */
+    fun createBackup(context: Context, destUri: Uri): Result<Int> {
+        return runCatching {
+            val dbDir = context.getDatabasePath(DB_NAME).parentFile
+                ?: error("Datenbankverzeichnis nicht gefunden")
+
+            val filesToBackup = listOf(
+                File(dbDir, DB_NAME),
+                File(dbDir, "$DB_NAME-shm"),
+                File(dbDir, "$DB_NAME-wal")
+            ).filter { it.exists() }
+
+            if (filesToBackup.isEmpty()) error("Keine Datenbankdateien gefunden")
+
+            context.contentResolver.openOutputStream(destUri)!!.use { out ->
+                ZipOutputStream(out.buffered()).use { zip ->
+                    for (file in filesToBackup) {
+                        zip.putNextEntry(ZipEntry("db/${file.name}"))
+                        FileInputStream(file).use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
+                }
+            }
+
+            filesToBackup.size
+        }
+    }
+
+    /**
+     * Stellt die DB-Dateien aus einem ZIP wieder her.
+     * Die App wird danach neu gestartet.
+     */
+    fun restoreBackup(context: Context, sourceUri: Uri): Result<Unit> {
+        return runCatching {
+            val dbDir = context.getDatabasePath(DB_NAME).parentFile
+                ?: error("Datenbankverzeichnis nicht gefunden")
+            dbDir.mkdirs()
+
+            context.contentResolver.openInputStream(sourceUri)!!.use { input ->
+                ZipInputStream(input.buffered()).use { zip ->
+                    var entry = zip.nextEntry
+                    var restored = 0
+                    while (entry != null) {
+                        if (!entry.isDirectory && entry.name.startsWith("db/")) {
+                            val targetFile = File(dbDir, entry.name.removePrefix("db/"))
+                            FileOutputStream(targetFile).use { zip.copyTo(it) }
+                            restored++
+                        }
+                        zip.closeEntry()
+                        entry = zip.nextEntry
+                    }
+                    if (restored == 0) error("Keine Datenbankdateien im Backup gefunden")
+                }
+            }
+        }
+    }
+}

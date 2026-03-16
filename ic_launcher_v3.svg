@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#161b22"/>
+      <stop offset="100%" style="stop-color:#0d1117"/>
+    </linearGradient>
+
+    <linearGradient id="waterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00e8c0;stop-opacity:0.88"/>
+      <stop offset="100%" style="stop-color:#0080b3;stop-opacity:0.82"/>
+    </linearGradient>
+
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   style="stop-color:#58a6ff;stop-opacity:0.30"/>
+      <stop offset="35%"  style="stop-color:#e6edf3;stop-opacity:0.07"/>
+      <stop offset="65%"  style="stop-color:#e6edf3;stop-opacity:0.04"/>
+      <stop offset="100%" style="stop-color:#58a6ff;stop-opacity:0.22"/>
+    </linearGradient>
+
+    <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   style="stop-color:#00c9a7;stop-opacity:0.0"/>
+      <stop offset="25%"  style="stop-color:#00c9a7;stop-opacity:1.0"/>
+      <stop offset="75%"  style="stop-color:#58a6ff;stop-opacity:1.0"/>
+      <stop offset="100%" style="stop-color:#58a6ff;stop-opacity:0.0"/>
+    </linearGradient>
+
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   style="stop-color:#00c9a7;stop-opacity:0.5"/>
+      <stop offset="50%"  style="stop-color:#00e8c0;stop-opacity:1.0"/>
+      <stop offset="100%" style="stop-color:#58a6ff;stop-opacity:0.6"/>
+    </linearGradient>
+
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="pulseGlow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!--
+      Trinkglas-Innenraum:
+      Oben breit (~600px), nach unten leicht verjüngt, flacher Boden
+    -->
+    <clipPath id="glassInner">
+      <path d="M308 175
+               L358 795
+               Q512 820 666 795
+               L716 175
+               Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- ── Hintergrund ── -->
+  <rect width="1024" height="1024" rx="230" ry="230" fill="url(#bgGrad)"/>
+
+  <!-- ── Subtiler Ambient Glow ── -->
+  <ellipse cx="512" cy="580" rx="290" ry="270" fill="#00c9a7" opacity="0.05"/>
+
+  <!-- ══════════════════════════════════════
+       WASSER-FÜLLUNG  (~60 % voll)
+       ══════════════════════════════════════ -->
+  <g clip-path="url(#glassInner)">
+
+    <!-- Wasser-Block -->
+    <path d="M320 462
+             Q512 435 704 462
+             L666 795
+             Q512 820 358 795
+             Z"
+          fill="url(#waterGrad)" opacity="0.88"/>
+
+    <!-- Wellen-Highlight -->
+    <path d="M320 462
+             Q390 442 455 458
+             Q512 472 570 450
+             Q628 430 704 462"
+          fill="none"
+          stroke="url(#waveGrad)"
+          stroke-width="5"
+          stroke-linecap="round"
+          opacity="0.9"/>
+
+    <!-- ── EKG-Pulslinie im Wasser ── -->
+    <polyline
+      points="328,620  395,620  430,515  468,705  506,565  538,635  566,585  596,585  635,620  700,620"
+      fill="none"
+      stroke="url(#pulseGrad)"
+      stroke-width="22"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      filter="url(#pulseGlow)"
+      opacity="0.90"/>
+
+    <!-- Blasen -->
+    <circle cx="400" cy="710" r="13" fill="none" stroke="white" stroke-width="2.5" opacity="0.22"/>
+    <circle cx="600" cy="680" r="10" fill="none" stroke="white" stroke-width="2"   opacity="0.18"/>
+    <circle cx="490" cy="750" r="7"  fill="none" stroke="white" stroke-width="2"   opacity="0.15"/>
+    <circle cx="560" cy="730" r="5"  fill="white" opacity="0.10"/>
+
+    <!-- Glanz im Wasser -->
+    <ellipse cx="390" cy="640" rx="22" ry="52"
+             fill="white" opacity="0.06"
+             transform="rotate(-8 390 640)"/>
+  </g>
+
+  <!-- ══════════════════════════════════════
+       GLAS-KÖRPER
+       Trinkglas: oben breit, leicht konisch,
+       mit kleiner Basis am Boden
+       ══════════════════════════════════════ -->
+
+  <!-- Glas-Silhouette (transparent, nur Rand) -->
+  <path d="M308 175
+           L358 795
+           Q512 822 666 795
+           L716 175
+           Z"
+        fill="url(#glassGrad)"/>
+
+  <!-- Glas-Rand oben (breite Lippe) -->
+  <rect x="296" y="162" width="432" height="28" rx="14"
+        fill="none"
+        stroke="#58a6ff"
+        stroke-width="7"
+        opacity="0.55"/>
+
+  <!-- Linke Kontur -->
+  <path d="M308 175 L358 795"
+        stroke="#58a6ff" stroke-width="6"
+        stroke-linecap="round" opacity="0.40"/>
+
+  <!-- Rechte Kontur -->
+  <path d="M716 175 L666 795"
+        stroke="#58a6ff" stroke-width="6"
+        stroke-linecap="round" opacity="0.40"/>
+
+  <!-- Boden (leicht geschwungen) -->
+  <path d="M358 795 Q512 825 666 795"
+        fill="none"
+        stroke="#58a6ff" stroke-width="6"
+        stroke-linecap="round" opacity="0.40"/>
+
+  <!-- Glanz-Reflex links -->
+  <path d="M328 190 L370 740"
+        stroke="white" stroke-width="22"
+        stroke-linecap="round" opacity="0.05"/>
+  <path d="M342 190 L378 700"
+        stroke="white" stroke-width="8"
+        stroke-linecap="round" opacity="0.09"/>
+
+  <!-- ── Spritzer oben ── -->
+  <circle cx="450" cy="128" r="11" fill="#00c9a7" opacity="0.55" filter="url(#glow)"/>
+  <circle cx="415" cy="100" r="7"  fill="#00c9a7" opacity="0.35"/>
+  <circle cx="574" cy="118" r="9"  fill="#58a6ff" opacity="0.50" filter="url(#glow)"/>
+  <circle cx="605" cy="94"  r="6"  fill="#58a6ff" opacity="0.30"/>
+  <circle cx="512" cy="90"  r="5"  fill="#00e8c0" opacity="0.40"/>
+
+  <path d="M450 140 Q433 116 415 100"
+        fill="none" stroke="#00c9a7" stroke-width="3"
+        stroke-linecap="round" opacity="0.28"/>
+  <path d="M572 130 Q585 108 605 94"
+        fill="none" stroke="#58a6ff" stroke-width="3"
+        stroke-linecap="round" opacity="0.25"/>
+
+</svg>
