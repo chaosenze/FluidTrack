@@ -7,10 +7,10 @@
       </SelectionState>
       <SelectionState runConfigName="MainActivity">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-03-16T08:05:10.654998550Z">
+        <DropdownSelection timestamp="2026-03-16T09:30:24.291445795Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=/home/enze/.var/app/com.google.AndroidStudio/config/.android/avd/Pixel_8_Pro.avd" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=38011FDJG002BP" />
             </handle>
           </Target>
         </DropdownSelection>

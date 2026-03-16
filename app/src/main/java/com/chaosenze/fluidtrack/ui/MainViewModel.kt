@@ -54,6 +54,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         selectedDate.value = current.plusDays(delta.toLong()).format(fmt)
     }
 
+    fun setDate(dateString: String) {
+        selectedDate.value = dateString
+    }
+
     fun addEntry(type: EntryType, amountMl: Int, description: String, time: String) {
         viewModelScope.launch {
             dao.insert(
