@@ -20,6 +20,16 @@
         android:title="@string/print"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/action_backup"
+        android:title="@string/backup"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_restore"
+        android:title="@string/restore"
+        app:showAsAction="never" />
+
 <!--    <item
         android:id="@+id/action_export"
         android:title="Exportieren"

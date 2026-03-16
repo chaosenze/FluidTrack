@@ -4,138 +4,239 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.recyclerview.widget.LinearLayoutManager
 import java.util.Locale
+import android.app.Activity
 import android.app.Dialog
+import android.content.Intent
 import android.widget.Button
 import android.widget.ImageButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputEditText
 import android.app.TimePickerDialog
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import java.util.Calendar
+import com.chaosenze.fluidtrack.backup.BackupHelper
 import com.chaosenze.fluidtrack.ui.MainViewModel
 import com.chaosenze.fluidtrack.data.EntryType
 import com.chaosenze.fluidtrack.ui.FluidEntryAdapter
 import com.chaosenze.fluidtrack.databinding.ActivityMainBinding
+import com.chaosenze.fluidtrack.print.PrintHelper
+import com.google.android.material.datepicker.MaterialDatePicker
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-class MainActivity: AppCompatActivity() {
+class MainActivity : AppCompatActivity() {
+
     private lateinit var bindingMain: ActivityMainBinding
 
     private val vm: MainViewModel by viewModels()
     private lateinit var adapter: FluidEntryAdapter
 
-    private val dateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    private val dateFmt        = DateTimeFormatter.ofPattern("yyyy-MM-dd")
     private val dateDisplayFmt = DateTimeFormatter.ofPattern("EE, dd.MM.yyyy")
-    private val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
+    private val timeFmt        = DateTimeFormatter.ofPattern("HH:mm")
+
+    // ── SAF-Launcher: Backup speichern ────────────────────────────────────────
+    private val createBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                BackupHelper.createBackup(this@MainActivity, uri)
+            }
+            result
+                .onSuccess { count ->
+                    Toast.makeText(
+                        this@MainActivity,
+                        "✓ Backup erstellt ($count Dateien)",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                .onFailure { e ->
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Backup fehlgeschlagen: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+        }
+    }
+
+    // ── SAF-Launcher: Backup öffnen ───────────────────────────────────────────
+    private val openBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        // Sicherheitsabfrage vor dem Überschreiben
+        AlertDialog.Builder(this)
+            .setTitle("Backup wiederherstellen?")
+            .setMessage("Alle aktuellen Daten werden durch das Backup ersetzt.\nDie App wird danach neu gestartet.")
+            .setPositiveButton("Wiederherstellen") { _, _ ->
+                lifecycleScope.launch {
+                    val result = withContext(Dispatchers.IO) {
+                        BackupHelper.restoreBackup(this@MainActivity, uri)
+                    }
+                    result
+                        .onSuccess {
+                            Toast.makeText(
+                                this@MainActivity,
+                                "✓ Backup wiederhergestellt – App wird neu gestartet",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            // App neu starten damit Room die wiederhergestellte DB öffnet
+                            restartApp()
+                        }
+                        .onFailure { e ->
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Wiederherstellung fehlgeschlagen: ${e.message}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                }
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
+    }
+
+    // ── onCreate ──────────────────────────────────────────────────────────────
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
         bindingMain = ActivityMainBinding.inflate(layoutInflater)
         setContentView(bindingMain.root)
 
-        // Aktuelle Zeit als Standardwert
-        //bindingRv.rvTime.setText(LocalTime.now().format(timeFmt))
+        // Toolbar-Menü
+        bindingMain.materialToolbar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_print   -> { showPrintRangePicker(); true }
+                R.id.action_backup  -> { startBackup();          true }
+                R.id.action_restore -> { startRestore();         true }
+                else -> false
+            }
+        }
 
-//        bindingMain.tvDate.setText(LocalDate.now().format(dateDisplayFmt))
-
-        // FloatingActionButton add
-        val fab = findViewById<FloatingActionButton>(R.id.fab_add)
-        fab.setOnClickListener {
+        // FAB
+        findViewById<FloatingActionButton>(R.id.fab_add).setOnClickListener {
             showAddDialog()
         }
 
-        // RecyclerView einrichten
+        // RecyclerView
         adapter = FluidEntryAdapter { id -> vm.deleteEntry(id) }
         bindingMain.rvTableView.layoutManager = LinearLayoutManager(this)
         bindingMain.rvTableView.adapter = adapter
-//        recyclerView = findViewById(R.id.rv_tableView)
-//        recyclerView.layoutManager = LinearLayoutManager(this)
-//        recyclerView.setHasFixedSize(true)
-//
-//        dataList = arrayListOf<DataClass>()
-//        getData()
-//    }
-
-//    private fun getData(){
-//        for (i in typList.indices){
-//            val dataClass = DataClass(timeList[i], typList[i], descList[i], "${amountList[i]} ml")
-//            dataList.add(dataClass)
-//        }
-//        recyclerView.adapter = AdapterClass(dataList)
 
         setupObservers()
         setupClickListeners()
-
     }
 
-    // neue Funktion:
+    // ── Backup ────────────────────────────────────────────────────────────────
+
+    private fun startBackup() {
+        createBackupLauncher.launch(BackupHelper.suggestedFileName())
+    }
+
+    private fun startRestore() {
+        openBackupLauncher.launch(arrayOf("application/zip", "*/*"))
+    }
+
+    private fun restartApp() {
+        val intent = packageManager.getLaunchIntentForPackage(packageName)!!
+            .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK) }
+        startActivity(intent)
+        Runtime.getRuntime().exit(0)
+    }
+
+    // ── Drucken ───────────────────────────────────────────────────────────────
+
+    private fun showPrintRangePicker() {
+        val picker = MaterialDatePicker.Builder.dateRangePicker()
+            .setTitleText("Zeitraum für den Druckbericht wählen")
+            .build()
+
+        picker.addOnPositiveButtonClickListener { selection ->
+            val startMs = selection.first  ?: return@addOnPositiveButtonClickListener
+            val endMs   = selection.second ?: return@addOnPositiveButtonClickListener
+
+            val startDate = Instant.ofEpochMilli(startMs).atZone(ZoneOffset.UTC).toLocalDate()
+            val endDate   = Instant.ofEpochMilli(endMs).atZone(ZoneOffset.UTC).toLocalDate()
+
+            lifecycleScope.launch {
+                val reports = vm.getDayReportsForRange(startDate, endDate)
+                if (reports.isEmpty()) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Keine Einträge im gewählten Zeitraum",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    PrintHelper.print(this@MainActivity, reports)
+                }
+            }
+        }
+
+        picker.show(supportFragmentManager, "printRangePicker")
+    }
+
+    // ── Eintrag hinzufügen ────────────────────────────────────────────────────
+
     private fun showAddDialog() {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_add_entry)
 
-        // Felder initialisieren
-        val etTime = dialog.findViewById<TextInputEditText>(R.id.et_time)
-        val etAmount = dialog.findViewById<TextInputEditText>(R.id.et_amount)
-        val etDesc = dialog.findViewById<TextInputEditText>(R.id.et_desc)
-        val btnClose = dialog.findViewById<ImageButton>(R.id.btn_close)
-        val btnIntake = dialog.findViewById<Button>(R.id.btn_save_intake)
+        val etTime       = dialog.findViewById<TextInputEditText>(R.id.et_time)
+        val etAmount     = dialog.findViewById<TextInputEditText>(R.id.et_amount)
+        val etDesc       = dialog.findViewById<TextInputEditText>(R.id.et_desc)
+        val btnClose     = dialog.findViewById<ImageButton>(R.id.btn_close)
+        val btnIntake    = dialog.findViewById<Button>(R.id.btn_save_intake)
         val btnExcretion = dialog.findViewById<Button>(R.id.btn_save_excretion)
 
-        // aktuelle Zeit vorausfüllen
         etTime.setText(LocalTime.now().format(timeFmt))
-        // Zeit-Feld antippen öffnet Uhr
         etTime.isFocusable = false
         etTime.setOnClickListener {
-            val calendar = Calendar.getInstance()
-            val hour = calendar.get(Calendar.HOUR_OF_DAY)
-            val minute = calendar.get(Calendar.MINUTE)
-
-            TimePickerDialog(this, { _, selectedHour, selectedMinute ->
-                etTime.setText(String.format(Locale.getDefault(), "%02d:%02d", selectedHour, selectedMinute))
-            }, hour, minute, true).show() // true = 24h-Format
+            val cal = Calendar.getInstance()
+            TimePickerDialog(this, { _, h, m ->
+                etTime.setText(String.format(Locale.getDefault(), "%02d:%02d", h, m))
+            }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show()
         }
 
-        // Schließen
-        btnClose.setOnClickListener {
-            dialog.dismiss()
-        }
+        btnClose.setOnClickListener { dialog.dismiss() }
 
-        // Speichern
         fun addEntry(type: EntryType) {
             val amount = etAmount.text.toString().toIntOrNull()
             if (amount == null || amount <= 0) {
                 Toast.makeText(this, "Bitte eine gültige Menge in ml eingeben", Toast.LENGTH_SHORT).show()
                 return
             }
-            val time = etTime.text.toString().ifBlank {
-                LocalTime.now().format(timeFmt)
-            }
-            val desc = etDesc.text.toString().ifBlank { ""
-                //if (type == EntryType.INTAKE) "Einnahme" else "Ausscheidung"
-            }
+            val time = etTime.text.toString().ifBlank { LocalTime.now().format(timeFmt) }
+            val desc = etDesc.text.toString().ifBlank { "" }
             vm.addEntry(type, amount, desc, time)
             etAmount.text?.clear()
             etDesc.text?.clear()
             etTime.setText(LocalTime.now().format(timeFmt))
-
             val msg = if (type == EntryType.INTAKE) "Einnahme eingetragen" else "Ausscheidung eingetragen"
             Toast.makeText(this, "✓ $msg", Toast.LENGTH_SHORT).show()
-
             dialog.dismiss()
         }
-        btnIntake.setOnClickListener { addEntry(EntryType.INTAKE) }
+
+        btnIntake.setOnClickListener    { addEntry(EntryType.INTAKE)    }
         btnExcretion.setOnClickListener { addEntry(EntryType.EXCRETION) }
 
         dialog.show()
-
     }
+
+    // ── Observers ─────────────────────────────────────────────────────────────
 
     private fun setupObservers() {
         lifecycleScope.launch {
@@ -149,7 +250,6 @@ class MainActivity: AppCompatActivity() {
                 adapter.submitList(entries)
                 bindingMain.tvEmptyState.visibility =
                     if (entries.isEmpty()) android.view.View.VISIBLE
-
                     else android.view.View.GONE
             }
         }
@@ -158,21 +258,18 @@ class MainActivity: AppCompatActivity() {
                 bindingMain.tvIntake.text = getString(R.string.value_ml, intake)
                 bindingMain.tvOutput.text = getString(R.string.value_ml, output)
                 bindingMain.tvBalance.text = getString(R.string.balance_ml, if (balance >= 0) "+" else "", balance)
-                val balanceColor = if (balance >= 0)
-                    getColor(R.color.intake_color)
-                else
-                    getColor(R.color.output_color)
-                bindingMain.tvBalance.setTextColor(balanceColor)
+                bindingMain.tvBalance.setTextColor(
+                    if (balance >= 0) getColor(R.color.intake_color)
+                    else             getColor(R.color.output_color)
+                )
                 bindingMain.tvExcretionCount.text = getString(R.string.excretion_count, excretionCount)
             }
         }
     }
+
     private fun setupClickListeners() {
         bindingMain.btPrevDay.setOnClickListener { vm.changeDay(-1) }
-        bindingMain.btNextDay.setOnClickListener { vm.changeDay(1) }
+        bindingMain.btNextDay.setOnClickListener { vm.changeDay(1)  }
         bindingMain.tvDate.setOnClickListener { vm.setDate(LocalDate.now().format(dateFmt)) }
-        //binding.btnIntake.setOnClickListener { addEntry(EntryType.INTAKE) }
-        //binding.btnOutput.setOnClickListener { addEntry(EntryType.EXCRETION) }
     }
-
 }

@@ -25,5 +25,6 @@
     <string name="excretion_count">%1$d</string>
     <string name="num">Anz.</string>
     <string name="Balance">Bilanz</string>
-
+    <string name="backup">Backup</string>
+    <string name="restore">Restore</string>
 </resources>
