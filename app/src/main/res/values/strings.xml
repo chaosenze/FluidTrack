@@ -18,4 +18,9 @@
     <string name="example_value">250</string>
     <string name="emptyTable">Noch keine Einträge für diesen Tag.</string>
     <string name="print">Drucken</string>
+    // %1$d ist ein Integer-Platzhalter
+    <string name="value_ml">%1$d ml</string>
+    //  %1$s ein String-Platzhalter
+    <string name="balance_ml">%1$s%2$d ml</string>
+    <string name="excretion_count">%1$d</string>
 </resources>

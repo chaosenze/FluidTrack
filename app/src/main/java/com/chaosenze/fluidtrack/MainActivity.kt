@@ -6,8 +6,6 @@ import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.collections.ArrayList
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import android.app.Dialog
 import android.widget.Button
@@ -20,7 +18,6 @@ import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import java.util.Calendar
 import com.chaosenze.fluidtrack.ui.MainViewModel
-import com.chaosenze.fluidtrack.R
 import com.chaosenze.fluidtrack.data.EntryType
 import com.chaosenze.fluidtrack.ui.FluidEntryAdapter
 import com.chaosenze.fluidtrack.databinding.ActivityMainBinding
@@ -31,16 +28,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 class MainActivity: AppCompatActivity() {
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var dataList: ArrayList<DataClass>
-    lateinit var timeList:Array<String>
-    lateinit var typList:Array<String>
-    lateinit var descList:Array<String>
-    lateinit var amountList:Array<Int>
-    private lateinit var tvDate: TextView
-
     private lateinit var bindingMain: ActivityMainBinding
-    private lateinit var bindingRv: RvTableItemLayoutBinding
 
     private val vm: MainViewModel by viewModels()
     private lateinit var adapter: FluidEntryAdapter
@@ -171,15 +159,15 @@ class MainActivity: AppCompatActivity() {
         }
         lifecycleScope.launch {
             vm.summary.collect { (intake, output, balance, excretionCount) ->
-                bindingMain.tvIntake.text = "$intake ml"
-                bindingMain.tvOutput.text = "$output ml"
-                bindingMain.tvBalance.text = "${if (balance >= 0) "+" else ""}$balance ml"
+                bindingMain.tvIntake.text = getString(R.string.value_ml, intake)
+                bindingMain.tvOutput.text = getString(R.string.value_ml, output)
+                bindingMain.tvBalance.text = getString(R.string.balance_ml, if (balance >= 0) "+" else "", balance)
                 val balanceColor = if (balance >= 0)
                     getColor(R.color.intake_color)
                 else
                     getColor(R.color.output_color)
                 bindingMain.tvBalance.setTextColor(balanceColor)
-                bindingMain.tvExcretionCount.text = "$excretionCount"
+                bindingMain.tvExcretionCount.text = getString(R.string.excretion_count, excretionCount)
             }
         }
     }
