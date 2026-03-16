@@ -15,6 +15,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+// needed for printing
+import com.chaosenze.fluidtrack.print.DayReport
+import com.chaosenze.fluidtrack.print.EntryRow
+import java.util.Locale
+import kotlinx.coroutines.flow.firstOrNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -69,5 +74,64 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteEntry(id: Long) {
         viewModelScope.launch { dao.deleteById(id) }
+    }
+    // ── Druckbericht ──────────────────────────────────────────────────────────
+
+    /**
+     * Sammelt für jeden Tag im Zeitraum [startDate]..[endDate] einen DayReport.
+     * Tage ohne Einträge werden übersprungen.
+     * Wird als suspend-Funktion aus einem lifecycleScope.launch{} aufgerufen.
+     */
+    suspend fun getDayReportsForRange(
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): List<DayReport> {
+
+        val dateDisplayFmt = DateTimeFormatter.ofPattern("EE, dd.MM.yyyy", Locale.GERMAN)
+        val reports = mutableListOf<DayReport>()
+        var current = startDate
+
+        while (!current.isAfter(endDate)) {
+            val dateStr = current.format(fmt)
+
+            // getEntriesForDate() liefert Flow<List<FluidEntry>> →
+            // firstOrNull() nimmt den ersten emittierten Wert (einmalige DB-Abfrage)
+            val entries = dao.getEntriesForDate(dateStr).firstOrNull() ?: emptyList()
+
+            if (entries.isNotEmpty()) {
+                val intakeMl = entries
+                    .filter { it.type == EntryType.INTAKE }
+                    .sumOf { it.amountMl }
+                val outputMl = entries
+                    .filter { it.type == EntryType.EXCRETION }
+                    .sumOf { it.amountMl }
+                val excretionCount = entries.count { it.type == EntryType.EXCRETION }
+
+                val entryRows = entries.map { e ->
+                    EntryRow(
+                        time     = e.time,
+                        type     = if (e.type == EntryType.INTAKE) "Einnahme" else "Ausscheidung",
+                        desc     = e.description,
+                        amount   = e.amountMl,
+                        isIntake = e.type == EntryType.INTAKE
+                    )
+                }
+
+                reports.add(
+                    DayReport(
+                        displayDate    = current.format(dateDisplayFmt),
+                        intakeMl       = intakeMl,
+                        outputMl       = outputMl,
+                        balance        = intakeMl - outputMl,
+                        excretionCount = excretionCount,
+                        entries        = entryRows
+                    )
+                )
+            }
+
+            current = current.plusDays(1)
+        }
+
+        return reports
     }
 }

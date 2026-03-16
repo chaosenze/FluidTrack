@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:background="@color/surface"
     android:padding="20dp">
 
     <!-- ─── Kopfzeile ─── -->
@@ -12,15 +13,19 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="16dp">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/addDialog_addEntry"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.10"
+            android:textAllCaps="true"
+            android:textColor="@color/text_dim" />
 
         <ImageButton
             android:id="@+id/btn_close"
@@ -28,13 +33,14 @@
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/close"
-            android:src="@android:drawable/ic_menu_close_clear_cancel" />
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:tint="@color/text_dim" />
 
     </LinearLayout>
 
     <!-- ─── Zeit ─── -->
     <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        style="@style/Widget.FluidTrack.TextInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
@@ -44,30 +50,34 @@
             android:id="@+id/et_time"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="time" />
+            android:inputType="time"
+            android:textColor="@color/text_primary"
+            android:fontFamily="monospace" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- ─── Menge ─── -->
     <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        style="@style/Widget.FluidTrack.TextInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="@string/value">
+        android:hint="@string/value"
+        app:placeholderText="@string/example_value">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/et_amount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="number"
-            android:hint="@string/example_value" />
+            android:textColor="@color/text_primary"
+            android:fontFamily="monospace" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- ─── Beschreibung ─── -->
     <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        style="@style/Widget.FluidTrack.TextInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -77,7 +87,8 @@
             android:id="@+id/et_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text" />
+            android:inputType="text"
+            android:textColor="@color/text_primary" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -88,6 +99,7 @@
         android:orientation="horizontal"
         android:layout_marginTop="20dp">
 
+        <!-- Einnahme: intake_dim-Hintergrund + intake-Text + intake-Border -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_save_intake"
             android:layout_width="0dp"
@@ -95,14 +107,17 @@
             android:layout_weight="1"
             android:layout_marginEnd="6dp"
             android:text="@string/intake"
-            android:backgroundTint="#4CAF50"
-            android:textColor="@android:color/white"
+            android:textColor="@color/intake_color"
+            android:backgroundTint="@color/intake_dim"
+            app:strokeColor="@color/intake_color"
+            app:strokeWidth="1dp"
+            app:cornerRadius="8dp"
             android:maxLines="1"
             app:autoSizeTextType="uniform"
             app:autoSizeMinTextSize="8sp"
-            app:autoSizeMaxTextSize="14sp"
-            app:cornerRadius="8dp" />
+            app:autoSizeMaxTextSize="14sp" />
 
+        <!-- Ausscheidung: output_dim-Hintergrund + output-Text + output-Border -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_save_excretion"
             android:layout_width="0dp"
@@ -110,13 +125,15 @@
             android:layout_weight="1"
             android:layout_marginStart="6dp"
             android:text="@string/excretion"
-            android:backgroundTint="#F44336"
-            android:textColor="@android:color/white"
+            android:textColor="@color/output_color"
+            android:backgroundTint="@color/output_dim"
+            app:strokeColor="@color/output_color"
+            app:strokeWidth="1dp"
+            app:cornerRadius="8dp"
             android:maxLines="1"
             app:autoSizeTextType="uniform"
             app:autoSizeMinTextSize="8sp"
-            app:autoSizeMaxTextSize="14sp"
-            app:cornerRadius="8dp" />
+            app:autoSizeMaxTextSize="14sp" />
 
     </LinearLayout>
 

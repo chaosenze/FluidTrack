@@ -1,79 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- ══════════════════════════════════════════════════
-         FLUÏDTRACK · LIGHT PALETTE
-         Basis: Teal-Blau (Wasser / Medizin)
-         ══════════════════════════════════════════════════ -->
+    <!-- ── App-Farben: Helles Design ── -->
+    <color name="bg">#f6f8fa</color>
+    <color name="surface">#ffffff</color>
+    <color name="surface2">#eef1f4</color>
+    <color name="border">#d0d7de</color>
 
-    <!-- Primary – Teal-Blau -->
-    <color name="md_primary">#006590</color>
-    <color name="md_on_primary">#FFFFFF</color>
-    <color name="md_primary_container">#C6E7FF</color>
-    <color name="md_on_primary_container">#001E2E</color>
+    <color name="intake_color">#00957a</color>
+    <color name="intake_dim">#1a00957a</color>
+    <color name="output_color">#c0392b</color>
+    <color name="output_dim">#1ac0392b</color>
+    <color name="accent_color">#0969da</color>
 
-    <!-- Secondary – Stahlblau-Grau -->
-    <color name="md_secondary">#4D616C</color>
-    <color name="md_on_secondary">#FFFFFF</color>
-    <color name="md_secondary_container">#D0E6F2</color>
-    <color name="md_on_secondary_container">#081E27</color>
+    <color name="text_primary">#1f2328</color>
+    <color name="text_dim">#636c76</color>
+    <color name="text_muted">#9198a1</color>
 
-    <!-- Tertiary – Türkis (Akzent) -->
-    <color name="md_tertiary">#00696E</color>
-    <color name="md_on_tertiary">#FFFFFF</color>
-    <color name="md_tertiary_container">#9CF0F5</color>
-    <color name="md_on_tertiary_container">#002022</color>
+    <color name="table_header_bg">#eef1f4</color>
+    <color name="table_header_text">#636c76</color>
 
-    <!-- Error -->
-    <color name="md_error">#BA1A1A</color>
-    <color name="md_on_error">#FFFFFF</color>
-    <color name="md_error_container">#FFDAD6</color>
+    <!-- ── Material-Theme-Farben (colorXxx) ── -->
+    <color name="colorPrimary">#00957a</color>
+    <color name="colorPrimaryVariant">#007a63</color>
+    <color name="colorOnPrimary">#ffffff</color>
+    <color name="colorSecondary">#0969da</color>
+    <color name="colorOnSecondary">#ffffff</color>
+    <color name="colorSurface">#ffffff</color>
+    <color name="colorOnSurface">#1f2328</color>
+    <color name="colorBackground">#f6f8fa</color>
+    <color name="colorOnBackground">#1f2328</color>
+    <color name="colorError">#c0392b</color>
+    <color name="colorOnError">#ffffff</color>
+
+    <!-- ── Material3-Tokens (md_*) ── -->
+    <color name="md_primary">#00957a</color>
+    <color name="md_on_primary">#ffffff</color>
+    <color name="md_primary_container">#b7f0e4</color>
+    <color name="md_on_primary_container">#00382c</color>
+
+    <color name="md_secondary">#0969da</color>
+    <color name="md_on_secondary">#ffffff</color>
+    <color name="md_secondary_container">#d8e8ff</color>
+    <color name="md_on_secondary_container">#001c44</color>
+
+    <color name="md_tertiary">#7c53a0</color>
+    <color name="md_on_tertiary">#ffffff</color>
+    <color name="md_tertiary_container">#f3daff</color>
+    <color name="md_on_tertiary_container">#2e0050</color>
+
+    <color name="md_error">#c0392b</color>
+    <color name="md_on_error">#ffffff</color>
+    <color name="md_error_container">#ffdad6</color>
     <color name="md_on_error_container">#410002</color>
 
-    <!-- Background & Surface -->
-    <color name="md_background">#F5FAFD</color>
-    <color name="md_on_background">#171C1F</color>
-    <color name="md_surface">#F5FAFD</color>
-    <color name="md_on_surface">#171C1F</color>
-    <color name="md_surface_variant">#DCE4E9</color>
-    <color name="md_on_surface_variant">#40484C</color>
-    <color name="md_outline">#70787D</color>
-    <color name="md_outline_variant">#C0C8CD</color>
-    <color name="md_inverse_surface">#2C3134</color>
-    <color name="md_inverse_on_surface">#ECF1F5</color>
-    <color name="md_inverse_primary">#84CFED</color>
-    <color name="md_surface_tint">#006590</color>
+    <color name="md_background">#f6f8fa</color>
+    <color name="md_on_background">#1f2328</color>
+
+    <color name="md_surface">#ffffff</color>
+    <color name="md_on_surface">#1f2328</color>
+    <color name="md_surface_variant">#eef1f4</color>
+    <color name="md_on_surface_variant">#636c76</color>
+
+    <color name="md_outline">#d0d7de</color>
+    <color name="md_outline_variant">#c8d0d9</color>
+
+    <color name="md_inverse_surface">#2d3135</color>
+    <color name="md_inverse_on_surface">#f1f3f5</color>
+    <color name="md_inverse_primary">#56dbbe</color>
+
+    <color name="md_surface_tint">#00957a</color>
     <color name="md_scrim">#000000</color>
 
-    <!-- ══════════════════════════════════════════════════
-         SEMANTISCHE FARBEN (App-spezifisch)
-         ══════════════════════════════════════════════════ -->
-
-    <!-- Einnahme (Intake) – frisches Grün -->
-    <color name="intake_color">#2E7D32</color>
-    <color name="intake_container">#C8E6C9</color>
-
-    <!-- Ausscheidung (Output) – warmes Rot -->
-    <color name="output_color">#C62828</color>
-    <color name="output_container">#FFCDD2</color>
-
-    <!-- Akzent / Bilanz – Primär-Teal -->
-    <color name="accent_color">#006590</color>
-
-    <!-- Gedämpfter Text -->
-    <color name="text_muted">#70787D</color>
-
-    <!-- Surface (Karten-Hintergrund) -->
-    <color name="surface">#FFFFFF</color>
-
-    <!-- Tabellen-Kopfzeile -->
-    <color name="table_header_bg">#006590</color>
-    <color name="table_header_text">#FFFFFF</color>
-
-    <!-- Trennlinie -->
-    <color name="divider">#E0E0E0</color>
-
-    <!-- Status-Bar -->
-    <color name="status_bar">#004F72</color>
+    <!-- ── Statusbar ── -->
+    <color name="status_bar">#f6f8fa</color>
 
 </resources>
+

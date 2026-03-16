@@ -14,7 +14,13 @@
             }
     -->
 
+    <!-- ── Drucken ── -->
     <item
+        android:id="@+id/action_print"
+        android:title="@string/print"
+        app:showAsAction="never" />
+
+<!--    <item
         android:id="@+id/action_export"
         android:title="Exportieren"
         android:icon="@android:drawable/ic_menu_share"
@@ -25,5 +31,5 @@
         android:title="Einstellungen"
         android:icon="@android:drawable/ic_menu_preferences"
         app:showAsAction="never" />
-
+-->
 </menu>
