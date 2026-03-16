@@ -4,7 +4,6 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.recyclerview.widget.LinearLayoutManager
 import java.util.Locale
-import android.app.Activity
 import android.app.Dialog
 import android.content.Intent
 import android.widget.Button
