@@ -17,9 +17,6 @@
     <color name="text_dim">#8b949e</color>
     <color name="text_muted">#484f58</color>
 
-    <color name="table_header_bg">#1c2230</color>
-    <color name="table_header_text">#8b949e</color>
-
     <!-- ── Material-Theme-Farben (colorXxx) ── -->
     <color name="colorPrimary">#00c9a7</color>
     <color name="colorPrimaryVariant">#00a88b</color>
@@ -34,43 +31,6 @@
     <color name="colorOnError">#0d1117</color>
 
     <!-- ── Material3-Tokens (md_*) ── -->
-    <color name="md_primary">#00c9a7</color>
-    <color name="md_on_primary">#003730</color>
-    <color name="md_primary_container">#005144</color>
-    <color name="md_on_primary_container">#6df7da</color>
-
-    <color name="md_secondary">#58a6ff</color>
-    <color name="md_on_secondary">#003063</color>
-    <color name="md_secondary_container">#00448d</color>
-    <color name="md_on_secondary_container">#d8e8ff</color>
-
-    <color name="md_tertiary">#cfaaee</color>
-    <color name="md_on_tertiary">#46196a</color>
-    <color name="md_tertiary_container">#5e3182</color>
-    <color name="md_on_tertiary_container">#f3daff</color>
-
-    <color name="md_error">#ff6b6b</color>
-    <color name="md_on_error">#690005</color>
-    <color name="md_error_container">#93000a</color>
-    <color name="md_on_error_container">#ffdad6</color>
-
-    <color name="md_background">#0d1117</color>
-    <color name="md_on_background">#e6edf3</color>
-
-    <color name="md_surface">#161b22</color>
-    <color name="md_on_surface">#e6edf3</color>
-    <color name="md_surface_variant">#1c2230</color>
-    <color name="md_on_surface_variant">#8b949e</color>
-
-    <color name="md_outline">#30363d</color>
-    <color name="md_outline_variant">#3a424c</color>
-
-    <color name="md_inverse_surface">#e6edf3</color>
-    <color name="md_inverse_on_surface">#1f2328</color>
-    <color name="md_inverse_primary">#00957a</color>
-
-    <color name="md_surface_tint">#00c9a7</color>
-    <color name="md_scrim">#000000</color>
 
     <!-- ── Statusbar ── -->
     <color name="status_bar">#161b22</color>

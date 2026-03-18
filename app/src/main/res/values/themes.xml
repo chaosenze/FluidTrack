@@ -36,11 +36,6 @@
     </style>
 
     <!-- Toolbar-Style: direkt per style=""-Attribut im Layout einsetzen -->
-    <style name="Widget.FluidTrack.Toolbar" parent="Widget.MaterialComponents.Toolbar">
-        <item name="android:background">@color/surface</item>
-        <item name="titleTextColor">@color/intake_color</item>
-        <item name="subtitleTextColor">@color/text_dim</item>
-    </style>
 
     <!-- TextInputLayout -->
     <style name="Widget.FluidTrack.TextInputLayout"

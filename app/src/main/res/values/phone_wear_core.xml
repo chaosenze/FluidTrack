@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    res/values/wear_core.xml  (im PHONE-Modul: app/src/main/res/values/)
+
+    Advertises the capability "fluidtrack_phone" so the Watch can find
+    this node reliably via CapabilityClient instead of connectedNodes.
+-->
+<resources>
+    <string-array name="android_wear_capabilities">
+        <item>fluidtrack_phone</item>
+    </string-array>
+</resources>

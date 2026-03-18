@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "FluidTrack"
 include(":app")
+include(":wear")
