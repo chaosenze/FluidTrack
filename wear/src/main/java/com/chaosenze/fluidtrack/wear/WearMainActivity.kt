@@ -7,10 +7,12 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -18,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.material.*
 import com.chaosenze.fluidtrack.common.WearPaths
 import com.google.android.gms.wearable.CapabilityClient
@@ -105,10 +106,8 @@ class WearMainActivity : ComponentActivity(), MessageClient.OnMessageReceivedLis
         }
     }
 
-    // ── Node per Capability suchen (zuverlässiger als connectedNodes) ──────────
     private suspend fun findPhoneNode(): Node? {
         return try {
-            // Erst per Capability suchen (beste Methode)
             val capResult = Wearable.getCapabilityClient(this)
                 .getCapability(WearPaths.PHONE_CAPABILITY, CapabilityClient.FILTER_REACHABLE)
                 .await()
@@ -117,8 +116,6 @@ class WearMainActivity : ComponentActivity(), MessageClient.OnMessageReceivedLis
                 Log.d(TAG, "Found phone via capability: ${capNode.id} (${capNode.displayName})")
                 return capNode
             }
-
-            // Fallback: alle verbundenen Nodes
             val nodes = Wearable.getNodeClient(this).connectedNodes.await()
             Log.d(TAG, "Connected nodes: ${nodes.size} — ${nodes.map { it.displayName }}")
             nodes.firstOrNull()
@@ -141,13 +138,10 @@ class WearMainActivity : ComponentActivity(), MessageClient.OnMessageReceivedLis
                     errorState.value   = true
                     return@launch
                 }
-
                 Log.d(TAG, "Sending REQUEST_SUMMARY to ${node.displayName}")
                 Wearable.getMessageClient(this@WearMainActivity)
                     .sendMessage(node.id, WearPaths.REQUEST_SUMMARY, byteArrayOf())
                     .await()
-
-                // Timeout 6 Sekunden
                 delay(6_000)
                 if (loadingState.value) {
                     Log.w(TAG, "Timeout – no response from phone")
@@ -184,7 +178,7 @@ class WearMainActivity : ComponentActivity(), MessageClient.OnMessageReceivedLis
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-//  COMPOSE UI
+//  ROOT COMPOSABLE
 // ══════════════════════════════════════════════════════════════════════════════
 
 @Composable
@@ -206,39 +200,8 @@ fun FluidTrackWearApp(
                 .background(BG)
         ) {
             when {
-                loading -> {
-                    Column(
-                        modifier            = Modifier.align(Alignment.Center),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CircularProgressIndicator(indicatorColor = TEAL, trackColor = SURFACE)
-                        Text("Verbinde...", color = DIM, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-                    }
-                }
-                error -> {
-                    Column(
-                        modifier            = Modifier
-                            .align(Alignment.Center)
-                            .padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text       = errorMsg,
-                            color      = DIM,
-                            fontSize   = 11.sp,
-                            textAlign  = TextAlign.Center,
-                            fontFamily = FontFamily.Monospace
-                        )
-                        CompactButton(
-                            onClick = onRetry,
-                            colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
-                        ) {
-                            Text("Retry", color = TEAL, fontSize = 11.sp)
-                        }
-                    }
-                }
+                loading -> LoadingScreen()
+                error   -> ErrorScreen(errorMsg = errorMsg, onRetry = onRetry)
                 showAdd -> AddEntryScreen(onDismiss = onAddDismiss, onSave = onSaveEntry)
                 else    -> SummaryScreen(summary = summary, onAddClick = onAddClick)
             }
@@ -246,119 +209,317 @@ fun FluidTrackWearApp(
     }
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+//  LOADING
+// ══════════════════════════════════════════════════════════════════════════════
+
 @Composable
-fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
-    ScalingLazyColumn(
-        modifier            = Modifier.fillMaxSize().background(BG),
-        contentPadding      = PaddingValues(top = 28.dp, bottom = 80.dp, start = 8.dp, end = 8.dp),
+fun LoadingScreen() {
+    Column(
+        modifier            = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.Center
     ) {
-        item {
-            Text("FluidTrack", color = TEAL, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center)
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                SummaryCard(Modifier.weight(1f), "Einnahme",   "${summary.intakeMl} ml",  TEAL)
-                SummaryCard(Modifier.weight(1f), "Ausscheid.", "${summary.outputMl} ml",  CORAL)
-            }
-        }
-        item { LastEntryRow("Letzte Einnahme",   summary.lastIntakeTime, summary.lastIntakeAmount, TEAL)  }
-        item { LastEntryRow("Letzte Ausscheid.",  summary.lastOutputTime, summary.lastOutputAmount, CORAL) }
-        item {
-            Spacer(Modifier.height(4.dp))
-            Button(
-                onClick  = onAddClick,
-                modifier = Modifier.size(48.dp),
-                colors   = ButtonDefaults.buttonColors(backgroundColor = TEAL)
-            ) {
-                Text("+", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = BG)
-            }
+        CircularProgressIndicator(indicatorColor = TEAL, trackColor = SURFACE)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text       = "Verbinde…",
+            color      = DIM,
+            fontSize   = 11.sp,
+            fontFamily = FontFamily.Monospace
+        )
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  ERROR
+// ══════════════════════════════════════════════════════════════════════════════
+
+@Composable
+fun ErrorScreen(errorMsg: String, onRetry: () -> Unit) {
+    Column(
+        modifier            = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text      = errorMsg,
+            color     = DIM,
+            fontSize  = 11.sp,
+            textAlign = TextAlign.Center,
+            fontFamily = FontFamily.Monospace
+        )
+        Spacer(Modifier.height(10.dp))
+        CompactButton(
+            onClick = onRetry,
+            colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
+        ) {
+            Text("Retry", color = TEAL, fontSize = 11.sp)
         }
     }
 }
 
-@Composable
-fun SummaryCard(modifier: Modifier, label: String, value: String, color: Color) {
-    Chip(
-        modifier = modifier, onClick = {}, enabled = false,
-        colors   = ChipDefaults.chipColors(backgroundColor = SURFACE, disabledBackgroundColor = SURFACE),
-        label = {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(label, color = DIM,   fontSize = 9.sp,  fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center)
-                Text(value, color = color, fontSize = 15.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            }
-        }
-    )
-}
+// ══════════════════════════════════════════════════════════════════════════════
+//  SUMMARY  –  alles sichtbar ohne Scrollen
+// ══════════════════════════════════════════════════════════════════════════════
+//
+//  Layout (von oben nach unten, ~195 dp Nutzhöhe bei runden Uhren):
+//
+//    ┌─────────────────────────┐
+//    │      FluidTrack         │  10 dp top-padding
+//    ├──────────┬──────────────┤
+//    │ 💧 450ml │  🚿 300ml   │  große Kacheln
+//    ├──────────┴──────────────┤
+//    │ ↑ 12:30  · 250 ml      │  letzte Einnahme
+//    │ ↓ 11:00  · 150 ml      │  letzte Ausscheidung
+//    ├─────────────────────────┤
+//    │           [+]           │  immer sichtbar
+//    └─────────────────────────┘
 
 @Composable
-fun LastEntryRow(label: String, time: String, amount: String, color: Color) {
-    Chip(
-        modifier = Modifier.fillMaxWidth(), onClick = {}, enabled = false,
-        colors   = ChipDefaults.chipColors(backgroundColor = SURFACE, disabledBackgroundColor = SURFACE),
-        label = {
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Column {
-                    Text(label,                              color = DIM,   fontSize = 9.sp,  fontFamily = FontFamily.Monospace)
-                    Text(if (time == "-") "-" else time,    color = color, fontSize = 13.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-                }
-                Text(
-                    if (amount == "-") "-" else "$amount ml",
-                    color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace
-                )
-            }
+fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
+    Column(
+        modifier            = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        // ── Titel ───────────────────────────────────────────────────────────
+        Text(
+            text       = "FluidTrack",
+            color      = TEAL,
+            fontSize   = 12.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace
+        )
+
+        // ── Totale ──────────────────────────────────────────────────────────
+        Row(
+            modifier            = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            TotalCard(
+                modifier = Modifier.weight(1f),
+                label    = "Einnahme",
+                value    = "${summary.intakeMl} ml",
+                color    = TEAL
+            )
+            TotalCard(
+                modifier = Modifier.weight(1f),
+                label    = "Ausscheid.",
+                value    = "${summary.outputMl} ml",
+                color    = CORAL
+            )
         }
-    )
+
+        // ── Letzte Einträge ──────────────────────────────────────────────────
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            LastRow(
+                prefix = "↑",
+                time   = summary.lastIntakeTime,
+                amount = summary.lastIntakeAmount,
+                color  = TEAL
+            )
+            LastRow(
+                prefix = "↓",
+                time   = summary.lastOutputTime,
+                amount = summary.lastOutputAmount,
+                color  = CORAL
+            )
+        }
+
+        // ── + Button ────────────────────────────────────────────────────────
+        Button(
+            onClick  = onAddClick,
+            modifier = Modifier.size(44.dp),
+            colors   = ButtonDefaults.buttonColors(backgroundColor = TEAL)
+        ) {
+            Text(
+                text       = "+",
+                fontSize   = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color      = BG
+            )
+        }
+    }
 }
+
+// ── Kleine Kachel für Tageswert ──────────────────────────────────────────────
+
+@Composable
+fun TotalCard(modifier: Modifier, label: String, value: String, color: Color) {
+    Column(
+        modifier            = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(SURFACE)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text       = label,
+            color      = DIM,
+            fontSize   = 8.sp,
+            fontFamily = FontFamily.Monospace,
+            textAlign  = TextAlign.Center
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text       = value,
+            color      = color,
+            fontSize   = 14.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace,
+            textAlign  = TextAlign.Center
+        )
+    }
+}
+
+// ── Kompakte Zeile für letzten Eintrag ──────────────────────────────────────
+
+@Composable
+fun LastRow(prefix: String, time: String, amount: String, color: Color) {
+    Row(
+        modifier              = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(SURFACE)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment     = Alignment.CenterVertically
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(prefix, color = color,  fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+            Text(
+                text       = if (time == "-") "–" else time,
+                color      = DIM,
+                fontSize   = 11.sp,
+                fontFamily = FontFamily.Monospace
+            )
+        }
+        Text(
+            text       = if (amount == "-") "–" else "$amount ml",
+            color      = color,
+            fontSize   = 11.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace
+        )
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  ADD ENTRY  –  kompaktes Eingabe-Sheet
+// ══════════════════════════════════════════════════════════════════════════════
+//
+//  Layout:
+//
+//    ┌─────────────────────────┐
+//    │      Neuer Eintrag      │
+//    │   [ - ]  250 ml  [ + ]  │
+//    │  [Einnahme] [Ausscheid] │
+//    │           [X]           │
+//    └─────────────────────────┘
 
 @Composable
 fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) -> Unit) {
     var amount by remember { mutableIntStateOf(250) }
 
     Column(
-        Modifier.fillMaxSize().background(BG).padding(horizontal = 12.dp),
-        Arrangement.Center, Alignment.CenterHorizontally
+        modifier            = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Text("Neuer Eintrag", color = DIM, fontSize = 11.sp, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
+        // ── Titel ───────────────────────────────────────────────────────────
+        Text(
+            text       = "Neuer Eintrag",
+            color      = DIM,
+            fontSize   = 11.sp,
+            fontFamily = FontFamily.Monospace,
+            textAlign  = TextAlign.Center
+        )
 
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CompactButton(onClick = { if (amount > 50) amount -= 50 },
-                colors = ButtonDefaults.buttonColors(backgroundColor = SURFACE)) {
-                Text("-", color = DIM, fontSize = 18.sp)
+        // ── Mengenwahl ──────────────────────────────────────────────────────
+        Row(
+            verticalAlignment     = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            CompactButton(
+                onClick = { if (amount > 50) amount -= 50 },
+                colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
+            ) {
+                Text("−", color = DIM, fontSize = 16.sp)
             }
-            Text("$amount ml", color = BLUE, fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace, modifier = Modifier.width(90.dp), textAlign = TextAlign.Center)
-            CompactButton(onClick = { if (amount < 1000) amount += 50 },
-                colors = ButtonDefaults.buttonColors(backgroundColor = SURFACE)) {
-                Text("+", color = DIM, fontSize = 18.sp)
+            Text(
+                text       = "$amount ml",
+                color      = BLUE,
+                fontSize   = 18.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                modifier   = Modifier.width(80.dp),
+                textAlign  = TextAlign.Center
+            )
+            CompactButton(
+                onClick = { if (amount < 2000) amount += 50 },
+                colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
+            ) {
+                Text("+", color = DIM, fontSize = 16.sp)
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // ── Typ-Buttons ─────────────────────────────────────────────────────
+        Row(
+            modifier              = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             Chip(
-                modifier = Modifier.weight(1f).border(1.dp, TEAL, RoundedCornerShape(50)),
+                modifier = Modifier
+                    .weight(1f)
+                    .border(1.dp, TEAL, RoundedCornerShape(50)),
                 onClick  = { onSave("INTAKE", amount) },
                 colors   = ChipDefaults.chipColors(backgroundColor = Color(0x2200C9A7)),
-                label    = { Text("Einnahme", color = TEAL, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+                label    = {
+                    Text(
+                        text      = "Einnahme",
+                        color     = TEAL,
+                        fontSize  = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier  = Modifier.fillMaxWidth()
+                    )
+                }
             )
             Chip(
-                modifier = Modifier.weight(1f).border(1.dp, CORAL, RoundedCornerShape(50)),
+                modifier = Modifier
+                    .weight(1f)
+                    .border(1.dp, CORAL, RoundedCornerShape(50)),
                 onClick  = { onSave("EXCRETION", amount) },
                 colors   = ChipDefaults.chipColors(backgroundColor = Color(0x22FF6B6B)),
-                label    = { Text("Ausscheid.", color = CORAL, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+                label    = {
+                    Text(
+                        text      = "Ausscheid.",
+                        color     = CORAL,
+                        fontSize  = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier  = Modifier.fillMaxWidth()
+                    )
+                }
             )
         }
 
-        Spacer(Modifier.height(6.dp))
-        CompactButton(onClick = onDismiss, colors = ButtonDefaults.buttonColors(backgroundColor = SURFACE)) {
-            Text("X", color = DIM, fontSize = 14.sp)
+        // ── Abbrechen ───────────────────────────────────────────────────────
+        CompactButton(
+            onClick = onDismiss,
+            colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
+        ) {
+            Text("✕", color = DIM, fontSize = 13.sp)
         }
     }
 }
