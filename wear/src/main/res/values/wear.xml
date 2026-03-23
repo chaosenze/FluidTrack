@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Copyright 2026 chaosenze
+ SPDX-License-Identifier: gpl3
+-->
+
+<!--
+    res/values/wear.xml  (im WEAR-Modul: wear/src/main/res/values/)
+
+    Advertises the capability "fluidtrack_watch" so the Phone can find
+    this node reliably via CapabilityClient.
+-->
+<resources>
+    <string-array name="android_wear_capabilities">
+        <item>fluidtrack_watch</item>
+    </string-array>
+</resources>
