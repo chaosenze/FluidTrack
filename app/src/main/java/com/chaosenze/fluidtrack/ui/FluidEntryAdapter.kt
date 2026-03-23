@@ -24,23 +24,24 @@ class FluidEntryAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(entry: FluidEntry) {
+            val context = binding.root.context
             binding.rvTime.text = entry.time
             binding.rvDesc.text = entry.description
-            binding.rvAmount.text = "${entry.amountMl} ml"
+            binding.rvAmount.text = context.getString(R.string.value_ml, entry.amountMl)
 
             if (entry.type == EntryType.INTAKE) {
                 binding.rvTyp.setText(R.string.intake)
-                binding.rvTyp.setTextColor(binding.root.context.getColor(R.color.intake_color))
-                binding.rvAmount.setTextColor(binding.root.context.getColor(R.color.intake_color))
+                binding.rvTyp.setTextColor(context.getColor(R.color.intake_color))
+                binding.rvAmount.setTextColor(context.getColor(R.color.intake_color))
                 //binding.viewIndicator.setBackgroundColor(
-                //    binding.root.context.getColor(R.color.intake_color)
+                //    context.getColor(R.color.intake_color)
                 //)
             } else {
                 binding.rvTyp.setText(R.string.excretion)
-                binding.rvTyp.setTextColor(binding.root.context.getColor(R.color.output_color))
-                binding.rvAmount.setTextColor(binding.root.context.getColor(R.color.output_color))
+                binding.rvTyp.setTextColor(context.getColor(R.color.output_color))
+                binding.rvAmount.setTextColor(context.getColor(R.color.output_color))
                 //binding.viewIndicator.setBackgroundColor(
-                //    binding.root.context.getColor(R.color.output_color)
+                //    context.getColor(R.color.output_color)
                 //)
             }
 
