@@ -427,7 +427,8 @@ fun LastRow(prefix: String, time: String, amount: String, color: Color) {
 
 @Composable
 fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) -> Unit) {
-    var amount by remember { mutableIntStateOf(250) }
+    var amount by remember { mutableIntStateOf(300) }
+    val amountMod = 20
 
     Column(
         modifier            = Modifier
@@ -451,7 +452,7 @@ fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) ->
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             CompactButton(
-                onClick = { if (amount > 50) amount -= 50 },
+                onClick = { if (amount > 50) amount -= amountMod },
                 colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
             ) {
                 Text("−", color = DIM, fontSize = 16.sp)
@@ -466,7 +467,7 @@ fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) ->
                 textAlign  = TextAlign.Center
             )
             CompactButton(
-                onClick = { if (amount < 2000) amount += 50 },
+                onClick = { if (amount < 2000) amount += amountMod },
                 colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
             ) {
                 Text("+", color = DIM, fontSize = 16.sp)
