@@ -1,3 +1,8 @@
+/*
+ * Copyright 2026 chaosenze
+ * SPDX-License-Identifier: gpl3
+ */
+
 package com.chaosenze.fluidtrack.data
 
 import androidx.room.TypeConverter

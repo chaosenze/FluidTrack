@@ -1,3 +1,8 @@
+/*
+ * Copyright 2026 chaosenze
+ * SPDX-License-Identifier: gpl3
+ */
+
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {

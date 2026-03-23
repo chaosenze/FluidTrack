@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright 2026 chaosenze
+ SPDX-License-Identifier: gpl3
+-->
+
 <lint>
     <!-- Ignore the IconLocation for the Tile preview images -->
     <issue id="IconLocation">

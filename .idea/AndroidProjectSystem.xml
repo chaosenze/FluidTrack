@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright 2026 chaosenze
+ SPDX-License-Identifier: gpl3
+-->
+
 <project version="4">
   <component name="AndroidProjectSystem">
     <option name="providerId" value="com.android.tools.idea.GradleProjectSystem" />

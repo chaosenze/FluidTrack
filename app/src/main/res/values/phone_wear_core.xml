@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
+ Copyright 2026 chaosenze
+ SPDX-License-Identifier: gpl3
+-->
+
+<!--
     res/values/wear_core.xml  (im PHONE-Modul: app/src/main/res/values/)
 
     Advertises the capability "fluidtrack_phone" so the Watch can find

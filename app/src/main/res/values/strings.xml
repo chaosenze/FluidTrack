@@ -1,3 +1,8 @@
+<!--
+ Copyright 2026 chaosenze
+ SPDX-License-Identifier: gpl3
+-->
+
 <resources>
     <string name="app_name">FluidTrack</string>
     <string name="date">Datum</string>

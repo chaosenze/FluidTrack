@@ -1,3 +1,8 @@
+/*
+ * Copyright 2026 chaosenze
+ * SPDX-License-Identifier: gpl3
+ */
+
 package com.chaosenze.fluidtrack.wear
 
 import com.google.android.gms.wearable.WearableListenerService
