@@ -12,12 +12,12 @@ plugins {
 
 android {
     namespace = "com.chaosenze.fluidtrack"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.chaosenze.fluidtrack"
         minSdk = 30          // Wear OS 3.0+
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
     }
