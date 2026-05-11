@@ -4,7 +4,8 @@
       "WebFetch(domain:github.com)",
       "WebFetch(domain:developers.google.com)",
       "Read(//home/enze/Android/Sdk/platforms/**)",
-      "Bash(./gradlew assembleDebug)"
+      "Bash(./gradlew assembleDebug)",
+      "Bash(./gradlew :app:lintDebug)"
     ]
   }
 }
