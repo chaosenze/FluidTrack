@@ -10,6 +10,7 @@ import android.print.PrintAttributes
 import android.print.PrintManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.chaosenze.fluidtrack.R
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -42,8 +43,12 @@ object PrintHelper {
      * den Android-Druckdialog. Der WebView wird nur für den Druckvorgang
      * verwendet und danach vom GC freigegeben.
      */
-    fun print(context: Context, reports: List<DayReport>, jobName: String = "FluidTrack Bericht") {
-        val html = buildHtml(reports)
+    fun print(
+        context: Context,
+        reports: List<DayReport>,
+        jobName: String = context.getString(R.string.print_job_name)
+    ) {
+        val html = buildHtml(context, reports)
 
         // WebView darf NICHT ins Layout eingehängt sein – trotzdem funktioniert createPrintDocumentAdapter
         val webView = WebView(context)
@@ -77,9 +82,22 @@ object PrintHelper {
 
     // ── HTML-Generator ────────────────────────────────────────────────────────
 
-    private fun buildHtml(reports: List<DayReport>): String {
+    private fun buildHtml(context: Context, reports: List<DayReport>): String {
         val now = LocalDateTime.now()
             .format(DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm", Locale.GERMAN))
+        val res = context.resources
+
+        val reportTitle  = context.getString(R.string.print_report_title).escapeHtml()
+        val createdAt    = context.getString(R.string.print_created_at, now).escapeHtml()
+        val daysCount    = res.getQuantityString(R.plurals.print_days_count, reports.size, reports.size).escapeHtml()
+        val labelIntake  = context.getString(R.string.intake).escapeHtml()
+        val labelExcShort = context.getString(R.string.excretion_short).escapeHtml()
+        val labelBalance = context.getString(R.string.Balance).escapeHtml()
+        val labelCount   = context.getString(R.string.count_label).escapeHtml()
+        val thTime       = context.getString(R.string.time).escapeHtml()
+        val thType       = context.getString(R.string.typ).escapeHtml()
+        val thDesc       = context.getString(R.string.desc).escapeHtml()
+        val thAmount     = context.getString(R.string.value).escapeHtml()
 
         return buildString {
 
@@ -190,8 +208,8 @@ object PrintHelper {
             // ── Kopfzeile des Dokuments ──────────────────────────────────────
             append("""
                 <div class="report-header">
-                  <div class="report-title">💧 FluidTrack – Flüssigkeitsprotokoll</div>
-                  <div class="report-meta">Erstellt am $now<br>${reports.size} Tag${if (reports.size != 1) "e" else ""}</div>
+                  <div class="report-title">$reportTitle</div>
+                  <div class="report-meta">$createdAt<br>$daysCount</div>
                 </div>
             """.trimIndent())
 
@@ -206,29 +224,29 @@ object PrintHelper {
 
                       <div class="summary">
                         <div class="summary-item">
-                          <div class="summary-label">Einnahme</div>
+                          <div class="summary-label">$labelIntake</div>
                           <div class="summary-value intake">${report.intakeMl} ml</div>
                         </div>
                         <div class="summary-item">
-                          <div class="summary-label">Ausscheid.</div>
+                          <div class="summary-label">$labelExcShort</div>
                           <div class="summary-value output">${report.outputMl} ml</div>
                         </div>
                         <div class="summary-item">
-                          <div class="summary-label">Bilanz</div>
+                          <div class="summary-label">$labelBalance</div>
                           <div class="summary-value $balClass">$balStr ml</div>
                         </div>
                         <div class="summary-item">
-                          <div class="summary-label">Anzahl</div>
+                          <div class="summary-label">$labelCount</div>
                           <div class="summary-value neutral">${report.excretionCount}×</div>
                         </div>
                       </div>
 
                       <table>
                         <tr>
-                          <th style="width:12%">Zeit</th>
-                          <th style="width:20%">Typ</th>
-                          <th>Beschreibung</th>
-                          <th style="width:14%;text-align:right">Menge</th>
+                          <th style="width:12%">$thTime</th>
+                          <th style="width:20%">$thType</th>
+                          <th>$thDesc</th>
+                          <th style="width:14%;text-align:right">$thAmount</th>
                         </tr>
                 """.trimIndent())
 

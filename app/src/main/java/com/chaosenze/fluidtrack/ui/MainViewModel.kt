@@ -8,6 +8,7 @@ package com.chaosenze.fluidtrack.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.chaosenze.fluidtrack.R
 import com.chaosenze.fluidtrack.data.EntryType
 import com.chaosenze.fluidtrack.data.FluidDatabase
 import com.chaosenze.fluidtrack.data.FluidEntry
@@ -92,6 +93,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         startDate: LocalDate,
         endDate: LocalDate
     ): List<DayReport> = withContext(Dispatchers.IO) {
+        val app = getApplication<Application>()
+        val intakeLabel = app.getString(R.string.intake)
+        val excretionLabel = app.getString(R.string.excretion)
         val dateDisplayFmt = DateTimeFormatter.ofPattern("EE, dd.MM.yyyy", Locale.GERMAN)
 
         val byDate = dao.getEntriesInRange(startDate.format(fmt), endDate.format(fmt))
@@ -111,7 +115,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val entryRows = entries.map { e ->
                     EntryRow(
                         time     = e.time,
-                        type     = if (e.type == EntryType.INTAKE) "Einnahme" else "Ausscheidung",
+                        type     = if (e.type == EntryType.INTAKE) intakeLabel else excretionLabel,
                         desc     = e.description,
                         amount   = e.amountMl,
                         isIntake = e.type == EntryType.INTAKE

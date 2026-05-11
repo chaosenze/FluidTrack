@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Copyright 2026 chaosenze
+ SPDX-License-Identifier: gpl3
+-->
+<resources>
+    <string name="intake">Intake</string>
+    <string name="excretion_short">Excret.</string>
+
+    <string name="connecting">Connecting…</string>
+    <string name="retry">Retry</string>
+    <string name="new_entry">New entry</string>
+
+    <string name="error_phone_unreachable">Phone unreachable</string>
+    <string name="error_phone_not_found">Phone not found\n(%1$s)</string>
+    <string name="error_no_response_from_phone">No response from phone</string>
+    <string name="error_unknown">Unknown error</string>
+</resources>

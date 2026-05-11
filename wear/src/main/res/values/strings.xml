@@ -1,9 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
  Copyright 2026 chaosenze
  SPDX-License-Identifier: gpl3
 -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
+    <string name="app_name" translatable="false">FluidTrack</string>
 
-<resources>
-    <string name="app_name">FluidTrack</string>
-    <string name="hello_world">Hello, %1$s!</string>
+    <string name="intake">Einnahme</string>
+    <string name="excretion_short">Ausscheid.</string>
+
+    <string name="connecting">Verbinde…</string>
+    <string name="retry">Retry</string>
+    <string name="new_entry">Neuer Eintrag</string>
+
+    <string name="error_phone_unreachable">Phone nicht erreichbar</string>
+    <string name="error_phone_not_found">Phone nicht gefunden\n(%1$s)</string>
+    <string name="error_no_response_from_phone">Keine Antwort vom Phone</string>
+    <string name="error_unknown">Unbekannter Fehler</string>
 </resources>

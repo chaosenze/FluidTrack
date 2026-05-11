@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.wear.compose.material.*
+import com.chaosenze.fluidtrack.R
 import com.chaosenze.fluidtrack.wear.common.WearPaths
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.MessageClient
@@ -67,7 +69,7 @@ data class WearUiState(
     val summary: WearSummary = WearSummary(),
     val loading: Boolean     = true,
     val error: Boolean       = false,
-    val errorMsg: String     = "Phone nicht erreichbar",
+    val errorMsg: String     = "",
     val showAddSheet: Boolean = false
 )
 
@@ -136,7 +138,10 @@ class WearMainViewModel(app: Application) :
                         it.copy(
                             loading  = false,
                             error    = true,
-                            errorMsg = "Phone nicht gefunden\n(${WearPaths.PHONE_CAPABILITY})"
+                            errorMsg = ctx.getString(
+                                R.string.error_phone_not_found,
+                                WearPaths.PHONE_CAPABILITY
+                            )
                         )
                     }
                     return@launch
@@ -156,7 +161,7 @@ class WearMainViewModel(app: Application) :
                         it.copy(
                             loading  = false,
                             error    = true,
-                            errorMsg = "Keine Antwort vom Phone"
+                            errorMsg = ctx.getString(R.string.error_no_response_from_phone)
                         )
                     }
                 }
@@ -166,7 +171,7 @@ class WearMainViewModel(app: Application) :
                     it.copy(
                         loading  = false,
                         error    = true,
-                        errorMsg = e.message ?: "Unbekannter Fehler"
+                        errorMsg = e.message ?: ctx.getString(R.string.error_unknown)
                     )
                 }
             } finally {
@@ -302,7 +307,7 @@ fun LoadingScreen() {
         CircularProgressIndicator(indicatorColor = TEAL, trackColor = SURFACE)
         Spacer(Modifier.height(8.dp))
         Text(
-            text       = "Verbinde…",
+            text       = stringResource(R.string.connecting),
             color      = DIM,
             fontSize   = 11.sp,
             fontFamily = FontFamily.Monospace
@@ -316,6 +321,7 @@ fun LoadingScreen() {
 
 @Composable
 fun ErrorScreen(errorMsg: String, onRetry: () -> Unit) {
+    val fallback = stringResource(R.string.error_phone_unreachable)
     Column(
         modifier            = Modifier
             .fillMaxSize()
@@ -324,7 +330,7 @@ fun ErrorScreen(errorMsg: String, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text      = errorMsg,
+            text      = errorMsg.ifEmpty { fallback },
             color     = DIM,
             fontSize  = 11.sp,
             textAlign = TextAlign.Center,
@@ -335,7 +341,7 @@ fun ErrorScreen(errorMsg: String, onRetry: () -> Unit) {
             onClick = onRetry,
             colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
         ) {
-            Text("Retry", color = TEAL, fontSize = 11.sp)
+            Text(stringResource(R.string.retry), color = TEAL, fontSize = 11.sp)
         }
     }
 }
@@ -354,7 +360,7 @@ fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text       = "FluidTrack",
+            text       = stringResource(R.string.app_name),
             color      = TEAL,
             fontSize   = 12.sp,
             fontWeight = FontWeight.Bold,
@@ -367,13 +373,13 @@ fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
         ) {
             TotalCard(
                 modifier = Modifier.weight(1f),
-                label    = "Einnahme",
+                label    = stringResource(R.string.intake),
                 value    = "${summary.intakeMl} ml",
                 color    = TEAL
             )
             TotalCard(
                 modifier = Modifier.weight(1f),
-                label    = "Ausscheid.",
+                label    = stringResource(R.string.excretion_short),
                 value    = "${summary.outputMl} ml",
                 color    = CORAL
             )
@@ -490,7 +496,7 @@ fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) ->
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text       = "Neuer Eintrag",
+            text       = stringResource(R.string.new_entry),
             color      = DIM,
             fontSize   = 11.sp,
             fontFamily = FontFamily.Monospace,
@@ -536,7 +542,7 @@ fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) ->
                 colors   = ChipDefaults.chipColors(backgroundColor = Color(0x2200C9A7)),
                 label    = {
                     Text(
-                        text      = "Einnahme",
+                        text      = stringResource(R.string.intake),
                         color     = TEAL,
                         fontSize  = 10.sp,
                         fontWeight = FontWeight.Bold,
@@ -553,7 +559,7 @@ fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) ->
                 colors   = ChipDefaults.chipColors(backgroundColor = Color(0x22FF6B6B)),
                 label    = {
                     Text(
-                        text      = "Ausscheid.",
+                        text      = stringResource(R.string.excretion_short),
                         color     = CORAL,
                         fontSize  = 10.sp,
                         fontWeight = FontWeight.Bold,

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Copyright 2026 chaosenze
+ SPDX-License-Identifier: gpl3
+-->
+<resources>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
+    <string name="typ">Type</string>
+    <string name="desc">Description</string>
+    <string name="value">Amount</string>
+    <string name="num">No.</string>
+    <string name="Balance">Balance</string>
+    <string name="intake">Intake</string>
+    <string name="excretion">Excretion</string>
+    <string name="excretion_short">Excret.</string>
+    <string name="count_label">Count</string>
+    <string name="back">back</string>
+    <string name="next">next</string>
+    <string name="emptyTable">No entries yet for this day.</string>
+
+    <string name="addDialog_title">add</string>
+    <string name="addDialog_addEntry">Add entry</string>
+    <string name="addDialog_delEntry">Delete entry</string>
+    <string name="close">Close</string>
+    <string name="invalid_amount">Please enter a valid amount in ml</string>
+    <string name="intake_logged">✓ Intake logged</string>
+    <string name="excretion_logged">✓ Excretion logged</string>
+
+    <string name="print">Print</string>
+    <string name="backup">Backup</string>
+    <string name="restore">Restore</string>
+
+    <string name="backup_created">✓ Backup created (%1$d files)</string>
+    <string name="backup_failed">Backup failed: %1$s</string>
+    <string name="restore_confirm_title">Restore backup?</string>
+    <string name="restore_confirm_message">All current data will be replaced by the backup.\nThe app will restart afterwards.</string>
+    <string name="restore_action">Restore</string>
+    <string name="restore_success">✓ Backup restored – restarting app</string>
+    <string name="restore_failed">Restore failed: %1$s</string>
+
+    <string name="error_db_dir_not_found">Database directory not found</string>
+    <string name="error_no_db_files">No database files found</string>
+    <string name="error_invalid_zip_path">Invalid path in backup: %1$s</string>
+    <string name="error_no_db_files_in_backup">No database files in backup</string>
+
+    <string name="print_job_name">FluidTrack report</string>
+    <string name="print_report_title">💧 FluidTrack – Fluid log</string>
+    <string name="print_range_title">Choose the date range for the print report</string>
+    <string name="print_created_at">Created on %1$s</string>
+    <string name="no_entries_in_range">No entries in the selected range</string>
+    <plurals name="print_days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <string name="value_ml">%1$d ml</string>
+    <string name="balance_ml">%1$s%2$d ml</string>
+    <string name="excretion_count">%1$d</string>
+</resources>

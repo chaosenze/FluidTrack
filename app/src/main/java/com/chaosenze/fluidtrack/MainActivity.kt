@@ -64,14 +64,14 @@ class MainActivity : AppCompatActivity() {
                 .onSuccess { count ->
                     Toast.makeText(
                         this@MainActivity,
-                        "✓ Backup erstellt ($count Dateien)",
+                        getString(R.string.backup_created, count),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
                 .onFailure { e ->
                     Toast.makeText(
                         this@MainActivity,
-                        "Backup fehlgeschlagen: ${e.message}",
+                        getString(R.string.backup_failed, e.message.orEmpty()),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -85,9 +85,9 @@ class MainActivity : AppCompatActivity() {
         uri ?: return@registerForActivityResult
         // Sicherheitsabfrage vor dem Überschreiben
         AlertDialog.Builder(this)
-            .setTitle("Backup wiederherstellen?")
-            .setMessage("Alle aktuellen Daten werden durch das Backup ersetzt.\nDie App wird danach neu gestartet.")
-            .setPositiveButton("Wiederherstellen") { _, _ ->
+            .setTitle(R.string.restore_confirm_title)
+            .setMessage(R.string.restore_confirm_message)
+            .setPositiveButton(R.string.restore_action) { _, _ ->
                 lifecycleScope.launch {
                     val result = withContext(Dispatchers.IO) {
                         BackupHelper.restoreBackup(this@MainActivity, uri)
@@ -96,7 +96,7 @@ class MainActivity : AppCompatActivity() {
                         .onSuccess {
                             Toast.makeText(
                                 this@MainActivity,
-                                "✓ Backup wiederhergestellt – App wird neu gestartet",
+                                R.string.restore_success,
                                 Toast.LENGTH_SHORT
                             ).show()
                             // App neu starten damit Room die wiederhergestellte DB öffnet
@@ -105,13 +105,13 @@ class MainActivity : AppCompatActivity() {
                         .onFailure { e ->
                             Toast.makeText(
                                 this@MainActivity,
-                                "Wiederherstellung fehlgeschlagen: ${e.message}",
+                                getString(R.string.restore_failed, e.message.orEmpty()),
                                 Toast.LENGTH_LONG
                             ).show()
                         }
                 }
             }
-            .setNegativeButton("Abbrechen", null)
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
@@ -168,7 +168,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPrintRangePicker() {
         val picker = MaterialDatePicker.Builder.dateRangePicker()
-            .setTitleText("Zeitraum für den Druckbericht wählen")
+            .setTitleText(getString(R.string.print_range_title))
             .build()
 
         picker.addOnPositiveButtonClickListener { selection ->
@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity() {
                 if (reports.isEmpty()) {
                     Toast.makeText(
                         this@MainActivity,
-                        "Keine Einträge im gewählten Zeitraum",
+                        R.string.no_entries_in_range,
                         Toast.LENGTH_SHORT
                     ).show()
                 } else {
@@ -222,7 +222,7 @@ class MainActivity : AppCompatActivity() {
         fun addEntry(type: EntryType) {
             val amount = etAmount.text.toString().toIntOrNull()
             if (amount == null || amount <= 0) {
-                Toast.makeText(this, "Bitte eine gültige Menge in ml eingeben", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.invalid_amount, Toast.LENGTH_SHORT).show()
                 return
             }
             val time = etTime.text.toString().ifBlank { LocalTime.now().format(timeFmt) }
@@ -231,8 +231,8 @@ class MainActivity : AppCompatActivity() {
             etAmount.text?.clear()
             etDesc.text?.clear()
             etTime.setText(LocalTime.now().format(timeFmt))
-            val msg = if (type == EntryType.INTAKE) "Einnahme eingetragen" else "Ausscheidung eingetragen"
-            Toast.makeText(this, "✓ $msg", Toast.LENGTH_SHORT).show()
+            val msgRes = if (type == EntryType.INTAKE) R.string.intake_logged else R.string.excretion_logged
+            Toast.makeText(this, msgRes, Toast.LENGTH_SHORT).show()
             dialog.dismiss()
         }
 

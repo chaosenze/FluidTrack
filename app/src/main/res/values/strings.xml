@@ -1,34 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
  Copyright 2026 chaosenze
  SPDX-License-Identifier: gpl3
 -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
+    <string name="app_name" translatable="false">FluidTrack</string>
 
-<resources>
-    <string name="app_name">FluidTrack</string>
+    <!-- Hauptansicht -->
     <string name="date">Datum</string>
     <string name="time">Zeit</string>
     <string name="typ">Typ</string>
     <string name="desc">Beschreibung</string>
     <string name="value">Menge</string>
-    //ersetzen durch bilder
+    <string name="num">Anz.</string>
+    <string name="Balance">Bilanz</string>
+    <string name="intake">Einnahme</string>
+    <string name="excretion">Ausscheidung</string>
+    <string name="excretion_short">Ausscheid.</string>
+    <string name="count_label">Anzahl</string>
     <string name="back">zurück</string>
     <string name="next">vor</string>
+    <string name="emptyTable">Noch keine Einträge für diesen Tag.</string>
+
+    <!-- Eintrag-Dialog -->
     <string name="addDialog_title">hinzufügen</string>
     <string name="addDialog_addEntry">Eintrag hinzufügen</string>
     <string name="addDialog_delEntry">Eintrag löschen</string>
     <string name="close">Schließen</string>
-    <string name="intake">Einnahme</string>
-    <string name="excretion">Ausscheidung</string>
-    <string name="example_value">250</string>
-    <string name="emptyTable">Noch keine Einträge für diesen Tag.</string>
+    <string name="example_value" translatable="false">250</string>
+    <string name="invalid_amount">Bitte eine gültige Menge in ml eingeben</string>
+    <string name="intake_logged">✓ Einnahme eingetragen</string>
+    <string name="excretion_logged">✓ Ausscheidung eingetragen</string>
+
+    <!-- Menü -->
     <string name="print">Drucken</string>
-    // %1$d ist ein Integer-Platzhalter
-    <string name="value_ml">%1$d ml</string>
-    //  %1$s ein String-Platzhalter
-    <string name="balance_ml">%1$s%2$d ml</string>
-    <string name="excretion_count">%1$d</string>
-    <string name="num">Anz.</string>
-    <string name="Balance">Bilanz</string>
     <string name="backup">Backup</string>
     <string name="restore">Restore</string>
+
+    <!-- Backup / Restore -->
+    <string name="backup_created">✓ Backup erstellt (%1$d Dateien)</string>
+    <string name="backup_failed">Backup fehlgeschlagen: %1$s</string>
+    <string name="restore_confirm_title">Backup wiederherstellen?</string>
+    <string name="restore_confirm_message">Alle aktuellen Daten werden durch das Backup ersetzt.\nDie App wird danach neu gestartet.</string>
+    <string name="restore_action">Wiederherstellen</string>
+    <string name="restore_success">✓ Backup wiederhergestellt – App wird neu gestartet</string>
+    <string name="restore_failed">Wiederherstellung fehlgeschlagen: %1$s</string>
+
+    <!-- Backup-Fehlermeldungen -->
+    <string name="error_db_dir_not_found">Datenbankverzeichnis nicht gefunden</string>
+    <string name="error_no_db_files">Keine Datenbankdateien gefunden</string>
+    <string name="error_invalid_zip_path">Unzulässiger Pfad im Backup: %1$s</string>
+    <string name="error_no_db_files_in_backup">Keine Datenbankdateien im Backup gefunden</string>
+
+    <!-- Drucken -->
+    <string name="print_job_name">FluidTrack Bericht</string>
+    <string name="print_report_title">💧 FluidTrack – Flüssigkeitsprotokoll</string>
+    <string name="print_range_title">Zeitraum für den Druckbericht wählen</string>
+    <string name="print_created_at">Erstellt am %1$s</string>
+    <string name="no_entries_in_range">Keine Einträge im gewählten Zeitraum</string>
+    <plurals name="print_days_count">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+
+    <!-- Format-Helper -->
+    <string name="value_ml">%1$d ml</string>
+    <string name="balance_ml">%1$s%2$d ml</string>
+    <string name="excretion_count">%1$d</string>
 </resources>

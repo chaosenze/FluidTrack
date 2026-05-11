@@ -7,6 +7,7 @@ package com.chaosenze.fluidtrack.backup
 
 import android.content.Context
 import android.net.Uri
+import com.chaosenze.fluidtrack.R
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -33,7 +34,7 @@ object BackupHelper {
     fun createBackup(context: Context, destUri: Uri): Result<Int> {
         return runCatching {
             val dbDir = context.getDatabasePath(DB_NAME).parentFile
-                ?: error("Datenbankverzeichnis nicht gefunden")
+                ?: error(context.getString(R.string.error_db_dir_not_found))
 
             val filesToBackup = listOf(
                 File(dbDir, DB_NAME),
@@ -41,7 +42,7 @@ object BackupHelper {
                 File(dbDir, "$DB_NAME-wal")
             ).filter { it.exists() }
 
-            if (filesToBackup.isEmpty()) error("Keine Datenbankdateien gefunden")
+            if (filesToBackup.isEmpty()) error(context.getString(R.string.error_no_db_files))
 
             context.contentResolver.openOutputStream(destUri)!!.use { out ->
                 ZipOutputStream(out.buffered()).use { zip ->
@@ -64,7 +65,7 @@ object BackupHelper {
     fun restoreBackup(context: Context, sourceUri: Uri): Result<Unit> {
         return runCatching {
             val dbDir = context.getDatabasePath(DB_NAME).parentFile
-                ?: error("Datenbankverzeichnis nicht gefunden")
+                ?: error(context.getString(R.string.error_db_dir_not_found))
             dbDir.mkdirs()
 
             val dbDirCanonical = dbDir.canonicalPath + File.separator
@@ -77,7 +78,7 @@ object BackupHelper {
                             val relativeName = entry.name.removePrefix("db/")
                             val targetFile = File(dbDir, relativeName)
                             if (!targetFile.canonicalPath.startsWith(dbDirCanonical)) {
-                                error("Unzulässiger Pfad im Backup: ${entry.name}")
+                                error(context.getString(R.string.error_invalid_zip_path, entry.name))
                             }
                             FileOutputStream(targetFile).use { zip.copyTo(it) }
                             restored++
@@ -85,7 +86,9 @@ object BackupHelper {
                         zip.closeEntry()
                         entry = zip.nextEntry
                     }
-                    if (restored == 0) error("Keine Datenbankdateien im Backup gefunden")
+                    if (restored == 0) {
+                        error(context.getString(R.string.error_no_db_files_in_backup))
+                    }
                 }
             }
         }
