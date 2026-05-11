@@ -19,10 +19,10 @@
 
 ### Modules
 
-| Module | Description |
-|--------|-------------|
-| `app/` | Main Android app (phone) |
-| `wear/` | Wear OS companion app |
+| Module  | Description              |
+|---------|--------------------------|
+| `app/`  | Main Android app (phone) |
+| `wear/` | Wear OS companion app    |
 
 ### Shared
 
@@ -32,13 +32,13 @@
 
 Room database (`fluid_track.db`) with a single `FluidEntry` entity:
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `amountMl` | `Int` | Volume in millilitres |
-| `type` | `EntryType` | `INTAKE` or `EXCRETION` |
-| `time` | `String` | Entry time |
-| `date` | `String` | Entry date (`YYYY-MM-DD`) |
-| `description` | `String?` | Optional note |
+| Field         | Type        | Description               |
+|---------------|-------------|---------------------------|
+| `amountMl`    | `Int`       | Volume in millilitres     |
+| `type`        | `EntryType` | `INTAKE` or `EXCRETION`   |
+| `time`        | `String`    | Entry time                |
+| `date`        | `String`    | Entry date (`YYYY-MM-DD`) |
+| `description` | `String?`   | Optional note             |
 
 The DAO exposes `getEntriesForDate(date: String): Flow<List<FluidEntry>>` for reactive UI updates.
 
@@ -50,12 +50,12 @@ Communication between phone and watch uses the **Wearable Data Layer API** (`Mes
 
 ### Message Paths (defined in `WearPaths.kt`)
 
-| Path | Direction | Description |
-|------|-----------|-------------|
-| `REQUEST_SUMMARY` | Watch → Phone | Request today's summary |
-| `SUMMARY_RESPONSE` | Phone → Watch | Summary payload |
-| `ADD_ENTRY` | Watch → Phone | New entry from watch |
-| `ENTRY_SAVED` | Phone → Watch | Confirmation + updated summary |
+| Path               | Direction     | Description                    |
+|--------------------|---------------|--------------------------------|
+| `REQUEST_SUMMARY`  | Watch → Phone | Request today's summary        |
+| `SUMMARY_RESPONSE` | Phone → Watch | Summary payload                |
+| `ADD_ENTRY`        | Watch → Phone | New entry from watch           |
+| `ENTRY_SAVED`      | Phone → Watch | Confirmation + updated summary |
 
 ### Summary payload format
 
@@ -87,14 +87,14 @@ Built with **Wear Compose** and Material3-inspired theming.
 
 ### Color palette
 
-| Token | Hex | Usage |
-|-------|-----|-------|
-| `BG` | `#0D1117` | Background |
-| `SURFACE` | `#161B22` | Cards / chips |
-| `TEAL` | `#00C9A7` | Intake accent |
-| `CORAL` | `#FF6B6B` | Excretion accent |
-| `BLUE` | `#58A6FF` | Amount display |
-| `DIM` | `#8B949E` | Labels / secondary text |
+| Token     | Hex       | Usage                   |
+|-----------|-----------|-------------------------|
+| `BG`      | `#0D1117` | Background              |
+| `SURFACE` | `#161B22` | Cards / chips           |
+| `TEAL`    | `#00C9A7` | Intake accent           |
+| `CORAL`   | `#FF6B6B` | Excretion accent        |
+| `BLUE`    | `#58A6FF` | Amount display          |
+| `DIM`     | `#8B949E` | Labels / secondary text |
 
 ---
 
