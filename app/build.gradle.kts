@@ -73,6 +73,6 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
 
     //wear
-    implementation("com.google.android.gms:play-services-wearable:20.0.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
 }
