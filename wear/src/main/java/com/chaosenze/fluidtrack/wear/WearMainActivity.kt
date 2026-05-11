@@ -5,10 +5,12 @@
 
 package com.chaosenze.fluidtrack.wear
 
+import android.app.Application
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -23,7 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.wear.compose.material.*
 import com.chaosenze.fluidtrack.wear.common.WearPaths
 import com.google.android.gms.wearable.CapabilityClient
@@ -31,11 +34,18 @@ import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Node
 import com.google.android.gms.wearable.Wearable
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "FluidTrackWear"
+private const val SUMMARY_TIMEOUT_MS = 6_000L
 
 private val BG      = Color(0xFF0D1117)
 private val SURFACE = Color(0xFF161B22)
@@ -53,75 +63,148 @@ data class WearSummary(
     val lastOutputAmount: String = "-"
 )
 
-class WearMainActivity : ComponentActivity(), MessageClient.OnMessageReceivedListener {
+data class WearUiState(
+    val summary: WearSummary = WearSummary(),
+    val loading: Boolean     = true,
+    val error: Boolean       = false,
+    val errorMsg: String     = "Phone nicht erreichbar",
+    val showAddSheet: Boolean = false
+)
 
-    private var summaryState = mutableStateOf(WearSummary())
-    private var loadingState = mutableStateOf(true)
-    private var errorState   = mutableStateOf(false)
-    private var errorMsg     = mutableStateOf("Phone nicht erreichbar")
-    private var showAddSheet = mutableStateOf(false)
+// ══════════════════════════════════════════════════════════════════════════════
+//  VIEWMODEL
+// ══════════════════════════════════════════════════════════════════════════════
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            FluidTrackWearApp(
-                summary      = summaryState.value,
-                loading      = loadingState.value,
-                error        = errorState.value,
-                errorMsg     = errorMsg.value,
-                showAdd      = showAddSheet.value,
-                onAddClick   = { showAddSheet.value = true },
-                onAddDismiss = { showAddSheet.value = false },
-                onSaveEntry  = { type, amount -> sendEntry(type, amount) },
-                onRetry      = { requestSummary() }
-            )
-        }
+class WearMainViewModel(app: Application) :
+    AndroidViewModel(app),
+    MessageClient.OnMessageReceivedListener {
+
+    private val ctx = app
+    private val _state = MutableStateFlow(WearUiState())
+    val state: StateFlow<WearUiState> = _state.asStateFlow()
+
+    private var summaryJob: Job? = null
+    private var summaryWaiter: CompletableDeferred<Unit>? = null
+
+    fun bindListener() {
+        Wearable.getMessageClient(ctx).addListener(this)
     }
 
-    override fun onResume() {
-        super.onResume()
-        Wearable.getMessageClient(this).addListener(this)
-        requestSummary()
+    fun unbindListener() {
+        Wearable.getMessageClient(ctx).removeListener(this)
     }
 
-    override fun onPause() {
-        super.onPause()
-        Wearable.getMessageClient(this).removeListener(this)
-    }
+    fun showAddSheet() { _state.update { it.copy(showAddSheet = true) } }
+    fun hideAddSheet() { _state.update { it.copy(showAddSheet = false) } }
 
     override fun onMessageReceived(event: MessageEvent) {
         Log.d(TAG, "Message received: ${event.path}")
-        if (event.path == WearPaths.SUMMARY_RESPONSE ||
-            event.path == WearPaths.ENTRY_SAVED) {
-            val parts = String(event.data).split(WearPaths.SEP)
-            if (parts.size >= 6) {
-                summaryState.value = WearSummary(
-                    intakeMl         = parts[0].toIntOrNull() ?: 0,
-                    outputMl         = parts[1].toIntOrNull() ?: 0,
-                    lastIntakeTime   = parts[2],
-                    lastIntakeAmount = parts[3],
-                    lastOutputTime   = parts[4],
-                    lastOutputAmount = parts[5]
-                )
+        if (event.path != WearPaths.SUMMARY_RESPONSE &&
+            event.path != WearPaths.ENTRY_SAVED) return
+
+        val parts = String(event.data).split(WearPaths.SEP)
+        if (parts.size < 6) return
+
+        val newSummary = WearSummary(
+            intakeMl         = parts[0].toIntOrNull() ?: 0,
+            outputMl         = parts[1].toIntOrNull() ?: 0,
+            lastIntakeTime   = parts[2],
+            lastIntakeAmount = parts[3],
+            lastOutputTime   = parts[4],
+            lastOutputAmount = parts[5]
+        )
+        _state.update {
+            it.copy(
+                summary      = newSummary,
+                loading      = false,
+                error        = false,
+                showAddSheet = false
+            )
+        }
+        summaryWaiter?.complete(Unit)
+    }
+
+    fun requestSummary() {
+        summaryJob?.cancel()
+        _state.update { it.copy(loading = true, error = false) }
+        summaryJob = viewModelScope.launch {
+            try {
+                val node = findPhoneNode()
+                if (node == null) {
+                    Log.w(TAG, "No phone node found")
+                    _state.update {
+                        it.copy(
+                            loading  = false,
+                            error    = true,
+                            errorMsg = "Phone nicht gefunden\n(${WearPaths.PHONE_CAPABILITY})"
+                        )
+                    }
+                    return@launch
+                }
+
+                val waiter = CompletableDeferred<Unit>()
+                summaryWaiter = waiter
+
+                Wearable.getMessageClient(ctx)
+                    .sendMessage(node.id, WearPaths.REQUEST_SUMMARY, byteArrayOf())
+                    .await()
+
+                val response = withTimeoutOrNull(SUMMARY_TIMEOUT_MS) { waiter.await() }
+                if (response == null) {
+                    Log.w(TAG, "Timeout — no response from phone")
+                    _state.update {
+                        it.copy(
+                            loading  = false,
+                            error    = true,
+                            errorMsg = "Keine Antwort vom Phone"
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "requestSummary error: ${e.message}")
+                _state.update {
+                    it.copy(
+                        loading  = false,
+                        error    = true,
+                        errorMsg = e.message ?: "Unbekannter Fehler"
+                    )
+                }
+            } finally {
+                summaryWaiter = null
             }
-            loadingState.value = false
-            errorState.value   = false
-            showAddSheet.value = false
+        }
+    }
+
+    fun sendEntry(type: String, amount: Int) {
+        viewModelScope.launch {
+            try {
+                val node = findPhoneNode() ?: run {
+                    _state.update { it.copy(error = true) }
+                    return@launch
+                }
+                val payload = "$type${WearPaths.SEP}$amount${WearPaths.SEP}".toByteArray()
+                Wearable.getMessageClient(ctx)
+                    .sendMessage(node.id, WearPaths.ADD_ENTRY, payload)
+                    .await()
+            } catch (e: Exception) {
+                Log.e(TAG, "sendEntry error: ${e.message}")
+                _state.update { it.copy(error = true) }
+            }
         }
     }
 
     private suspend fun findPhoneNode(): Node? {
         return try {
-            val capResult = Wearable.getCapabilityClient(this)
+            val capResult = Wearable.getCapabilityClient(ctx)
                 .getCapability(WearPaths.PHONE_CAPABILITY, CapabilityClient.FILTER_REACHABLE)
                 .await()
             val capNode = capResult.nodes.firstOrNull()
             if (capNode != null) {
-                Log.d(TAG, "Found phone via capability: ${capNode.id} (${capNode.displayName})")
+                Log.d(TAG, "Found phone via capability: ${capNode.id}")
                 return capNode
             }
-            val nodes = Wearable.getNodeClient(this).connectedNodes.await()
-            Log.d(TAG, "Connected nodes: ${nodes.size} — ${nodes.map { it.displayName }}")
+            val nodes = Wearable.getNodeClient(ctx).connectedNodes.await()
+            Log.d(TAG, "Connected nodes: ${nodes.size}")
             nodes.firstOrNull()
         } catch (e: Exception) {
             Log.e(TAG, "findPhoneNode error: ${e.message}")
@@ -129,55 +212,47 @@ class WearMainActivity : ComponentActivity(), MessageClient.OnMessageReceivedLis
         }
     }
 
-    private fun requestSummary() {
-        loadingState.value = true
-        errorState.value   = false
-        lifecycleScope.launch {
-            try {
-                val node = findPhoneNode()
-                if (node == null) {
-                    Log.w(TAG, "No phone node found")
-                    errorMsg.value     = "Phone nicht gefunden\n(${WearPaths.PHONE_CAPABILITY})"
-                    loadingState.value = false
-                    errorState.value   = true
-                    return@launch
-                }
-                Log.d(TAG, "Sending REQUEST_SUMMARY to ${node.displayName}")
-                Wearable.getMessageClient(this@WearMainActivity)
-                    .sendMessage(node.id, WearPaths.REQUEST_SUMMARY, byteArrayOf())
-                    .await()
-                delay(6_000)
-                if (loadingState.value) {
-                    Log.w(TAG, "Timeout – no response from phone")
-                    errorMsg.value     = "Keine Antwort vom Phone"
-                    loadingState.value = false
-                    errorState.value   = true
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "requestSummary error: ${e.message}")
-                errorMsg.value     = e.message ?: "Unbekannter Fehler"
-                loadingState.value = false
-                errorState.value   = true
-            }
+    override fun onCleared() {
+        unbindListener()
+        super.onCleared()
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  ACTIVITY
+// ══════════════════════════════════════════════════════════════════════════════
+
+class WearMainActivity : ComponentActivity() {
+
+    private val vm: WearMainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            val state by vm.state.collectAsState()
+            FluidTrackWearApp(
+                summary      = state.summary,
+                loading      = state.loading,
+                error        = state.error,
+                errorMsg     = state.errorMsg,
+                showAdd      = state.showAddSheet,
+                onAddClick   = vm::showAddSheet,
+                onAddDismiss = vm::hideAddSheet,
+                onSaveEntry  = vm::sendEntry,
+                onRetry      = vm::requestSummary
+            )
         }
     }
 
-    private fun sendEntry(type: String, amount: Int) {
-        lifecycleScope.launch {
-            try {
-                val node = findPhoneNode() ?: run {
-                    errorState.value = true
-                    return@launch
-                }
-                val payload = "$type${WearPaths.SEP}$amount${WearPaths.SEP}".toByteArray()
-                Wearable.getMessageClient(this@WearMainActivity)
-                    .sendMessage(node.id, WearPaths.ADD_ENTRY, payload)
-                    .await()
-            } catch (e: Exception) {
-                Log.e(TAG, "sendEntry error: ${e.message}")
-                errorState.value = true
-            }
-        }
+    override fun onResume() {
+        super.onResume()
+        vm.bindListener()
+        vm.requestSummary()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        vm.unbindListener()
     }
 }
 
@@ -266,21 +341,8 @@ fun ErrorScreen(errorMsg: String, onRetry: () -> Unit) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-//  SUMMARY  –  alles sichtbar ohne Scrollen
+//  SUMMARY
 // ══════════════════════════════════════════════════════════════════════════════
-//
-//  Layout (von oben nach unten, ~195 dp Nutzhöhe bei runden Uhren):
-//
-//    ┌─────────────────────────┐
-//    │      FluidTrack         │  10 dp top-padding
-//    ├──────────┬──────────────┤
-//    │ 💧 450ml │  🚿 300ml   │  große Kacheln
-//    ├──────────┴──────────────┤
-//    │ ↑ 12:30  · 250 ml      │  letzte Einnahme
-//    │ ↓ 11:00  · 150 ml      │  letzte Ausscheidung
-//    ├─────────────────────────┤
-//    │           [+]           │  immer sichtbar
-//    └─────────────────────────┘
 
 @Composable
 fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
@@ -291,7 +353,6 @@ fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // ── Titel ───────────────────────────────────────────────────────────
         Text(
             text       = "FluidTrack",
             color      = TEAL,
@@ -300,7 +361,6 @@ fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
             fontFamily = FontFamily.Monospace
         )
 
-        // ── Totale ──────────────────────────────────────────────────────────
         Row(
             modifier            = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -319,7 +379,6 @@ fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
             )
         }
 
-        // ── Letzte Einträge ──────────────────────────────────────────────────
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -338,7 +397,6 @@ fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
             )
         }
 
-        // ── + Button ────────────────────────────────────────────────────────
         Button(
             onClick  = onAddClick,
             modifier = Modifier.size(44.dp),
@@ -353,8 +411,6 @@ fun SummaryScreen(summary: WearSummary, onAddClick: () -> Unit) {
         }
     }
 }
-
-// ── Kleine Kachel für Tageswert ──────────────────────────────────────────────
 
 @Composable
 fun TotalCard(modifier: Modifier, label: String, value: String, color: Color) {
@@ -383,8 +439,6 @@ fun TotalCard(modifier: Modifier, label: String, value: String, color: Color) {
         )
     }
 }
-
-// ── Kompakte Zeile für letzten Eintrag ──────────────────────────────────────
 
 @Composable
 fun LastRow(prefix: String, time: String, amount: String, color: Color) {
@@ -417,22 +471,16 @@ fun LastRow(prefix: String, time: String, amount: String, color: Color) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-//  ADD ENTRY  –  kompaktes Eingabe-Sheet
+//  ADD ENTRY — Step 20 ml, range 50–2000 ml
 // ══════════════════════════════════════════════════════════════════════════════
-//
-//  Layout:
-//
-//    ┌─────────────────────────┐
-//    │      Neuer Eintrag      │
-//    │   [ - ]  250 ml  [ + ]  │
-//    │  [Einnahme] [Ausscheid] │
-//    │           [X]           │
-//    └─────────────────────────┘
+
+private const val AMOUNT_MIN  = 50
+private const val AMOUNT_MAX  = 2000
+private const val AMOUNT_STEP = 20
 
 @Composable
 fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) -> Unit) {
     var amount by remember { mutableIntStateOf(300) }
-    val amountMod = 20
 
     Column(
         modifier            = Modifier
@@ -441,7 +489,6 @@ fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) ->
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // ── Titel ───────────────────────────────────────────────────────────
         Text(
             text       = "Neuer Eintrag",
             color      = DIM,
@@ -450,13 +497,12 @@ fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) ->
             textAlign  = TextAlign.Center
         )
 
-        // ── Mengenwahl ──────────────────────────────────────────────────────
         Row(
             verticalAlignment     = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             CompactButton(
-                onClick = { if (amount > 50) amount -= amountMod },
+                onClick = { if (amount - AMOUNT_STEP >= AMOUNT_MIN) amount -= AMOUNT_STEP },
                 colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
             ) {
                 Text("−", color = DIM, fontSize = 16.sp)
@@ -471,14 +517,13 @@ fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) ->
                 textAlign  = TextAlign.Center
             )
             CompactButton(
-                onClick = { if (amount < 2000) amount += amountMod },
+                onClick = { if (amount + AMOUNT_STEP <= AMOUNT_MAX) amount += AMOUNT_STEP },
                 colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)
             ) {
                 Text("+", color = DIM, fontSize = 16.sp)
             }
         }
 
-        // ── Typ-Buttons ─────────────────────────────────────────────────────
         Row(
             modifier              = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -519,7 +564,6 @@ fun AddEntryScreen(onDismiss: () -> Unit, onSave: (type: String, amount: Int) ->
             )
         }
 
-        // ── Abbrechen ───────────────────────────────────────────────────────
         CompactButton(
             onClick = onDismiss,
             colors  = ButtonDefaults.buttonColors(backgroundColor = SURFACE)

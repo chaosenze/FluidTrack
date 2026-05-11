@@ -79,7 +79,7 @@ Built with **Wear Compose** and Material3-inspired theming.
 
 **Summary screen** — Displays today's totals and the last intake/excretion entry. A `+` button opens the add-entry screen.
 
-**Add entry screen** — Step through amounts in 50 ml increments (50–1000 ml) and tap **Einnahme** (intake) or **Ausscheid.** (excretion) to save.
+**Add entry screen** — Step through amounts in 20 ml increments (50–2000 ml) and tap **Einnahme** (intake) or **Ausscheid.** (excretion) to save.
 
 **Loading state** — Shown while waiting for a response from the phone (6-second timeout).
 
