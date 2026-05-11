@@ -47,6 +47,11 @@ object PrintHelper {
 
         // WebView darf NICHT ins Layout eingehängt sein – trotzdem funktioniert createPrintDocumentAdapter
         val webView = WebView(context)
+        webView.settings.apply {
+            javaScriptEnabled = false
+            allowFileAccess = false
+            allowContentAccess = false
+        }
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
@@ -55,6 +60,19 @@ object PrintHelper {
             }
         }
         webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+    }
+
+    private fun String.escapeHtml(): String = buildString(length) {
+        for (c in this@escapeHtml) {
+            when (c) {
+                '&'  -> append("&amp;")
+                '<'  -> append("&lt;")
+                '>'  -> append("&gt;")
+                '"'  -> append("&quot;")
+                '\'' -> append("&#39;")
+                else -> append(c)
+            }
+        }
     }
 
     // ── HTML-Generator ────────────────────────────────────────────────────────
@@ -184,7 +202,7 @@ object PrintHelper {
 
                 append("""
                     <div class="day-section">
-                      <div class="day-header">${report.displayDate}</div>
+                      <div class="day-header">${report.displayDate.escapeHtml()}</div>
 
                       <div class="summary">
                         <div class="summary-item">
@@ -216,11 +234,12 @@ object PrintHelper {
 
                 for (entry in report.entries) {
                     val cls = if (entry.isIntake) "intake" else "output"
+                    val descText = entry.desc.ifBlank { "–" }
                     append("""
                         <tr>
-                          <td>${entry.time}</td>
-                          <td class="$cls">${entry.type}</td>
-                          <td>${entry.desc.ifBlank { "–" }}</td>
+                          <td>${entry.time.escapeHtml()}</td>
+                          <td class="$cls">${entry.type.escapeHtml()}</td>
+                          <td>${descText.escapeHtml()}</td>
                           <td class="$cls" style="text-align:right">${entry.amount} ml</td>
                         </tr>
                     """.trimIndent())

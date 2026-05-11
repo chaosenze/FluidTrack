@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.chaosenze.fluidtrack.data.EntryType
 import com.chaosenze.fluidtrack.data.FluidDatabase
 import com.chaosenze.fluidtrack.data.FluidEntry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,13 +19,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 // needed for printing
 import com.chaosenze.fluidtrack.print.DayReport
 import com.chaosenze.fluidtrack.print.EntryRow
 import java.util.Locale
-import kotlinx.coroutines.flow.firstOrNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -90,20 +91,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun getDayReportsForRange(
         startDate: LocalDate,
         endDate: LocalDate
-    ): List<DayReport> {
-
+    ): List<DayReport> = withContext(Dispatchers.IO) {
         val dateDisplayFmt = DateTimeFormatter.ofPattern("EE, dd.MM.yyyy", Locale.GERMAN)
-        val reports = mutableListOf<DayReport>()
-        var current = startDate
 
-        while (!current.isAfter(endDate)) {
-            val dateStr = current.format(fmt)
+        val byDate = dao.getEntriesInRange(startDate.format(fmt), endDate.format(fmt))
+            .groupBy { it.date }
 
-            // getEntriesForDate() liefert Flow<List<FluidEntry>> →
-            // firstOrNull() nimmt den ersten emittierten Wert (einmalige DB-Abfrage)
-            val entries = dao.getEntriesForDate(dateStr).firstOrNull() ?: emptyList()
-
-            if (entries.isNotEmpty()) {
+        byDate.entries
+            .sortedBy { it.key }
+            .map { (dateStr, entries) ->
                 val intakeMl = entries
                     .filter { it.type == EntryType.INTAKE }
                     .sumOf { it.amountMl }
@@ -122,21 +118,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     )
                 }
 
-                reports.add(
-                    DayReport(
-                        displayDate    = current.format(dateDisplayFmt),
-                        intakeMl       = intakeMl,
-                        outputMl       = outputMl,
-                        balance        = intakeMl - outputMl,
-                        excretionCount = excretionCount,
-                        entries        = entryRows
-                    )
+                DayReport(
+                    displayDate    = LocalDate.parse(dateStr, fmt).format(dateDisplayFmt),
+                    intakeMl       = intakeMl,
+                    outputMl       = outputMl,
+                    balance        = intakeMl - outputMl,
+                    excretionCount = excretionCount,
+                    entries        = entryRows
                 )
             }
-
-            current = current.plusDays(1)
-        }
-
-        return reports
     }
 }

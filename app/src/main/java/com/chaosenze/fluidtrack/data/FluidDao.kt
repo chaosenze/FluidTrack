@@ -14,6 +14,9 @@ interface FluidDao {
     @Query("SELECT * FROM fluid_entries WHERE date = :date ORDER BY time ASC")
     fun getEntriesForDate(date: String): Flow<List<FluidEntry>>
 
+    @Query("SELECT * FROM fluid_entries WHERE date BETWEEN :start AND :end ORDER BY date ASC, time ASC")
+    suspend fun getEntriesInRange(start: String, end: String): List<FluidEntry>
+
     @Query("SELECT DISTINCT date FROM fluid_entries ORDER BY date DESC")
     fun getAllDates(): Flow<List<String>>
 

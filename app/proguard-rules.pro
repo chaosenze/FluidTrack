@@ -1,21 +1,30 @@
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Strip Log.v / Log.d / Log.i in Release builds (health data privacy).
+-assumenosideeffects class android.util.Log {
+    public static *** v(...);
+    public static *** d(...);
+    public static *** i(...);
+}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Room generated classes — Room normally ships its own consumer rules, but
+# keep this as defense in depth for the DAO/Database surface area we use.
+-keep class * extends androidx.room.RoomDatabase
+-keepclassmembers class * {
+    @androidx.room.* <methods>;
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Wearable: Listener-Service is resolved by name from the framework via the
+# manifest; AGP keeps registered components, but the entry-point methods need
+# to survive shrinking.
+-keepclassmembers class com.chaosenze.fluidtrack.WearListenerService {
+    public *;
+}
+
+# FluidConverters uses EntryType.valueOf(String) — preserve enum metadata.
+-keepclassmembers enum com.chaosenze.fluidtrack.data.EntryType {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}

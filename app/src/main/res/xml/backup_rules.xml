@@ -3,16 +3,8 @@
  Copyright 2026 chaosenze
  SPDX-License-Identifier: gpl3
 -->
-<!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
--->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude domain="database" path="fluid_track.db" />
+    <exclude domain="database" path="fluid_track.db-shm" />
+    <exclude domain="database" path="fluid_track.db-wal" />
 </full-backup-content>

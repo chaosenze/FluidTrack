@@ -67,13 +67,18 @@ object BackupHelper {
                 ?: error("Datenbankverzeichnis nicht gefunden")
             dbDir.mkdirs()
 
+            val dbDirCanonical = dbDir.canonicalPath + File.separator
             context.contentResolver.openInputStream(sourceUri)!!.use { input ->
                 ZipInputStream(input.buffered()).use { zip ->
                     var entry = zip.nextEntry
                     var restored = 0
                     while (entry != null) {
                         if (!entry.isDirectory && entry.name.startsWith("db/")) {
-                            val targetFile = File(dbDir, entry.name.removePrefix("db/"))
+                            val relativeName = entry.name.removePrefix("db/")
+                            val targetFile = File(dbDir, relativeName)
+                            if (!targetFile.canonicalPath.startsWith(dbDirCanonical)) {
+                                error("Unzulässiger Pfad im Backup: ${entry.name}")
+                            }
                             FileOutputStream(targetFile).use { zip.copyTo(it) }
                             restored++
                         }
