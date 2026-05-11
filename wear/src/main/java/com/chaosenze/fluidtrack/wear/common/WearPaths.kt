@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: gpl3
  */
 
-package com.chaosenze.fluidtrack.common
+package com.chaosenze.fluidtrack.wear.common
 
 object WearPaths {
     // Watch → Phone
