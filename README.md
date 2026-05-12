@@ -111,6 +111,12 @@ Built with **Wear Compose** and Material3-inspired theming.
 
 ---
 
+## Acknowledgements
+
+Parts of this project were developed with the assistance of [Claude](https://claude.com/claude-code) (Anthropic).
+
+---
+
 ## License
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
