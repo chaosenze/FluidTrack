@@ -126,9 +126,10 @@ class MainActivity : AppCompatActivity() {
         // Toolbar-Menü
         bindingMain.materialToolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                R.id.action_print   -> { showPrintRangePicker(); true }
-                R.id.action_backup  -> { startBackup();          true }
-                R.id.action_restore -> { startRestore();         true }
+                R.id.action_print_today -> { printSelectedDay();    true }
+                R.id.action_print       -> { showPrintRangePicker(); true }
+                R.id.action_backup      -> { startBackup();          true }
+                R.id.action_restore     -> { startRestore();         true }
                 else -> false
             }
         }
@@ -165,6 +166,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ── Drucken ───────────────────────────────────────────────────────────────
+
+    private fun printSelectedDay() {
+        val date = LocalDate.parse(vm.selectedDate.value, dateFmt)
+        lifecycleScope.launch {
+            val reports = vm.getDayReportsForRange(date, date)
+            if (reports.isEmpty()) {
+                Toast.makeText(
+                    this@MainActivity,
+                    R.string.no_entries_in_range,
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                PrintHelper.print(this@MainActivity, reports)
+            }
+        }
+    }
 
     private fun showPrintRangePicker() {
         val picker = MaterialDatePicker.Builder.dateRangePicker()

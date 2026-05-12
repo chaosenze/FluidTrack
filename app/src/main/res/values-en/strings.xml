@@ -28,6 +28,7 @@
     <string name="excretion_logged">✓ Excretion logged</string>
 
     <string name="print">Print</string>
+    <string name="print_today">Print directly</string>
     <string name="backup">Backup</string>
     <string name="restore">Restore</string>
 

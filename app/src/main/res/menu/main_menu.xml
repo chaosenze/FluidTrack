@@ -21,6 +21,11 @@
 
     <!-- ── Drucken ── -->
     <item
+        android:id="@+id/action_print_today"
+        android:title="@string/print_today"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_print"
         android:title="@string/print"
         app:showAsAction="never" />

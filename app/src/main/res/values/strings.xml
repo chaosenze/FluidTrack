@@ -34,6 +34,7 @@
 
     <!-- Menü -->
     <string name="print">Drucken</string>
+    <string name="print_today">Direkt drucken</string>
     <string name="backup">Backup</string>
     <string name="restore">Restore</string>
 
