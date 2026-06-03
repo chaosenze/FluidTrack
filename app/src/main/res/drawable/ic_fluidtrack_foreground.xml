@@ -9,25 +9,6 @@
     android:height="108dp"
     android:viewportWidth="1024"
     android:viewportHeight="1024">
-  <path
-      android:pathData="M230,0L794,0A230,230 0,0 1,1024 230L1024,794A230,230 0,0 1,794 1024L230,1024A230,230 0,0 1,0 794L0,230A230,230 0,0 1,230 0z">
-    <aapt:attr name="android:fillColor">
-      <gradient
-          android:startX="-0"
-          android:startY="0"
-          android:endX="1024"
-          android:endY="1024"
-          android:type="linear">
-        <item android:offset="0" android:color="#FF161B22"/>
-        <item android:offset="1" android:color="#FF0D1117"/>
-      </gradient>
-    </aapt:attr>
-  </path>
-  <path
-      android:pathData="M222,580a290,270 0,1 0,580 0a290,270 0,1 0,-580 0z"
-      android:strokeAlpha="0.05"
-      android:fillColor="#00c9a7"
-      android:fillAlpha="0.05"/>
   <group>
     <clip-path
         android:pathData="M308,175L358,795Q512,820 666,795L716,175Z"/>

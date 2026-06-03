@@ -1,0 +1,15 @@
+<!--
+ Copyright 2026 chaosenze
+ SPDX-License-Identifier: gpl3
+-->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M310,162L714,162A14,14 0,0 1,728 176A14,14 0,0 1,714 190L310,190A14,14 0,0 1,296 176A14,14 0,0 1,310 162Z M308,175L358,795Q512,822 666,795L716,175Z"/>
+</vector>
